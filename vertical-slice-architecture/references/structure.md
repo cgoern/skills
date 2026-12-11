@@ -1,64 +1,51 @@
-# Structure and Boundary Rules
+# Structure and Boundary Decisions
 
-Use these rules to design or audit a technology-agnostic Vertical Slice Architecture.
+Details for the decisions that the workflow in [SKILL.md](../SKILL.md) raises. Each section stands alone.
 
 ## Contents
 
-- [Core objective](#core-objective)
-- [Architectural roles](#architectural-roles)
-- [Dependency rules](#dependency-rules)
-- [Feature anatomy](#feature-anatomy)
+- [Map the roles to the host](#map-the-roles-to-the-host)
+- [Enforce boundaries in the host](#enforce-boundaries-in-the-host)
+- [Slice anatomy and facades](#slice-anatomy-and-facades)
 - [Cross-slice coordination](#cross-slice-coordination)
-- [State and service ownership](#state-and-service-ownership-in-stateful-systems)
-- [Shared-kernel decision](#shared-kernel-decision)
-- [Shared capability decision](#shared-capability-decision)
-- [Shared presentation](#shared-presentation)
+- [State ownership](#state-ownership)
+- [Shared-code decisions](#shared-code-decisions)
 - [Naming](#naming)
-- [Architecture audit questions](#architecture-audit-questions)
 
-## Core objective
+## Map the roles to the host
 
-Optimize for change locality: a capability change should touch its slice and, only when necessary, the composition layer or a genuinely shared contract. Organize around why the system changes rather than the framework mechanism used to implement it.
+The roles stay the same across system shapes. Their typical contents differ:
 
-## Architectural roles
+| System shape             | Entry point     | Application/composition               | Feature slice                                                | Infrastructure                                |
+| ------------------------ | --------------- | ------------------------------------- | ------------------------------------------------------------ | --------------------------------------------- |
+| HTTP API                 | Server startup  | Router, middleware, dependency wiring | One endpoint group: handlers, validation, use cases, queries | Database driver, HTTP clients, message broker |
+| UI application           | Bootstrap       | Shell, navigation, global state       | One user flow: views, state, data loading                    | Storage, API client, platform services        |
+| CLI                      | `main`          | Argument parsing and command dispatch | One command or command group                                 | Filesystem, network, configuration            |
+| Worker or pipeline       | Process startup | Scheduler or job registry             | One job or stage family                                      | Broker, storage                               |
+| Multi-package repository | App packages    | The package that wires the others     | One package per slice                                        | Adapter packages                              |
 
-| Role                                | Owns                                                                                   | Must not become                                     |
-| ----------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Entry point                         | Process startup and delegation                                                         | A second composition root                           |
-| Application/composition             | Bootstrap, lifecycle, shell, routing, global coordination, cross-slice intent handling | A home for feature rules or data access details     |
-| Feature slice                       | One cohesive capability from input to outcome                                          | A technical layer or grab bag of screens            |
-| Shared kernel                       | Stable vocabulary, contracts, and neutral primitives used with identical meaning       | A generic dumping ground                            |
-| Shared capability/internal platform | Cohesive cross-slice workflows and adapters behind a narrow façade                     | A hidden composition layer or speculative framework |
-| Infrastructure                      | Replaceable technical mechanisms and platform adapters                                 | The owner of product workflows                      |
+A framework can fix part of the layout, for example route directories in a web framework. Keep those files thin and let them delegate to slices.
 
-Allow folder names to differ. Preserve the roles and dependency rules even when the host ecosystem uses packages, modules, namespaces, components, services, or assemblies.
+## Enforce boundaries in the host
 
-## Dependency rules
+Prefer the mechanism of the host: it runs in every build, and it keeps working after the refactor. Tool names change, so confirm the current name and configuration in the host's documentation.
 
-Prefer this direction:
+| Ecosystem              | Keep internals private                                     | Check dependencies                                                 |
+| ---------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------ |
+| Rust                   | One crate per slice, `pub(crate)`, private modules         | The `[dependencies]` of each slice crate                           |
+| Go                     | `internal/` directories                                    | `go list -f '{{.ImportPath}}: {{.Imports}}' ./...`                 |
+| Java, Kotlin           | Java module `exports`, package-private, Kotlin `internal`  | Build module dependencies, ArchUnit                                |
+| C#, .NET               | One project per slice, `internal`                          | `ProjectReference` entries, NetArchTest or ArchUnitNET             |
+| TypeScript, JavaScript | An `index` facade, `exports` in `package.json`             | dependency-cruiser, eslint-plugin-boundaries, Nx module boundaries |
+| Python                 | Leading underscore, `__all__` in the package `__init__.py` | import-linter `independence` and `forbidden` contracts             |
+| Swift                  | One SwiftPM target per slice, default `internal` access    | Target dependencies in `Package.swift`                             |
+| PHP, Ruby              | Namespaces or packs                                        | Deptrac, Packwerk                                                  |
 
-```text
-entry -> application/composition
-application/composition -> feature façades + shared + infrastructure
-feature internals -> own slice + shared + narrow application-context contracts + approved technical ports/adapters
-shared kernel -> shared kernel or infrastructure-neutral contracts
-shared capability -> shared kernel + approved technical ports/adapters
-infrastructure adapters -> owning port contracts + infrastructure + external technology
-```
+In a multi-package layout, the manifests are the dependency graph between units: read them before the imports. Without a boundary tool, search the source directly, and report the command so that a reviewer can repeat it. Do not add a boundary tool without agreement. Propose it as a follow-up when the project wants lasting enforcement.
 
-Enforce these invariants:
+## Slice anatomy and facades
 
-- Do not import one feature's internals from another feature.
-- Let the composition layer translate cross-slice intent into navigation, orchestration, or state changes.
-- Prefer slice-owned state or narrow, feature-neutral application-context contracts. Treat feature access to composition implementations as a reverse dependency requiring redesign or an explicit exception.
-- Let infrastructure implement inward-owned port contracts when useful, but keep it ignorant of feature and application policy.
-- Keep shared code ignorant of feature internals.
-- Prefer a shared contract or port over a direct adapter dependency when adapter replacement or testability warrants the indirection. Do not add a port mechanically.
-- Permit a deliberate exception only when its owner, reason, and dependency direction remain clear.
-
-## Feature anatomy
-
-Include only the subset required to deliver a slice's capability:
+Include only the parts that the capability needs:
 
 ```text
 features/
@@ -72,97 +59,71 @@ features/
     remote-integration
 ```
 
-Do not create empty ceremonial layers. Start with a small façade and a few cohesive modules; split only when responsibilities become independently understandable.
+Do not create empty ceremonial layers, and do not make every slice look alike. Start with a small facade and a few cohesive modules. Split a module only when a responsibility becomes independently understandable.
 
-Expose the capability, not its implementation. A façade should normally reveal use-case entry points, intent or result types, and presentation entry points required by composition. Keep storage rows, response payloads, helper functions, and control state private unless another approved owner truly needs them.
+Expose the capability, not its implementation. A facade normally reveals use-case entry points, intent and result types, and the presentation entry points that composition needs. Keep storage rows, response payloads, helper functions, and control state private unless another approved owner needs them.
 
 ## Cross-slice coordination
 
-Express what happened or what is requested without naming another feature's implementation.
+Express what happened or what is requested, without naming the implementation of another slice:
 
 ```text
 Feature A -> OpenItem(item_id) intent -> application coordinator
-application coordinator -> navigation/state/use case -> Feature B façade
+application coordinator -> navigation, state, or use case -> Feature B facade
 ```
 
-Use the host technology's natural mechanism: events, messages, commands, callbacks, reducers, queues, or application services. The mechanism is secondary to three constraints:
+Use the natural mechanism of the host: events, messages, commands, callbacks, reducers, queues, or application services. The mechanism matters less than three constraints:
 
 1. The emitting slice does not control the receiving slice.
 2. The composition layer owns the multi-slice decision.
-3. Payloads use stable identifiers or contracts rather than another slice's private state.
+3. Payloads carry stable identifiers or contracts, not the private state of another slice.
 
-## State and service ownership in stateful systems
+## State ownership
 
-Use the following as ownership examples for interactive or long-lived stateful systems, not as mandatory VSA roles:
+For interactive or long-lived systems, use these default owners. They are examples, not mandatory roles.
 
-| State kind                                                                                            | Preferred owner                                             |
-| ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Process lifecycle, current route, authenticated session, globally surfaced errors                     | Application state                                           |
-| Initialized database handles, transport clients, credentials configuration, clocks, platform gateways | Application services or composition-owned runtime container |
-| Capability workflow state and feature data                                                            | The feature slice, unless genuinely global                  |
-| Focus, selection, expansion, draft input, scroll position                                             | The owning presentation component or view                   |
-| Canonical identity or stable domain data shared with identical meaning                                | A deliberately governed shared kernel                       |
+| State                                                                                                | Owner                                                         |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Process lifecycle, current route, authenticated session, globally surfaced errors                    | Application state                                             |
+| Initialized database handles, transport clients, credential configuration, clocks, platform gateways | Application services or a composition-owned runtime container |
+| Capability workflow state and feature data                                                           | The feature slice, unless the state is truly global           |
+| Focus, selection, expansion, draft input, scroll position                                            | The presentation component of that interaction                |
+| Canonical identity or stable domain data with the same meaning for every consumer                    | A governed shared kernel                                      |
 
-Separate mutable product state from initialized runtime capabilities when their ownership or lifecycle would otherwise be ambiguous. They may remain together in small or short-lived systems where the distinction adds no clarity.
+Separate mutable product state from initialized runtime capabilities when their ownership or lifecycle is otherwise not clear. In a small or short-lived system, keep them together when the split adds no clarity.
 
-## Shared-kernel decision
+## Shared-code decisions
 
-Move a concept into shared ownership only when all answers are yes:
+Apply the four tests in [SKILL.md](../SKILL.md#shared-code) first. Then choose the form:
 
-- Do multiple existing slices consume it now?
-- Does it mean exactly the same thing to each consumer?
-- Do its invariants and lifecycle align across consumers?
-- Can it evolve without learning feature-specific policy?
-- Would fixing or changing it correctly require coordinated changes for all consumers?
+| Form                | Use it when                                                              | Keep out of it                                                                                                      |
+| ------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Duplication         | The meaning differs, even when the code looks alike                      | Not applicable                                                                                                      |
+| Shared kernel       | Slices share vocabulary, contracts, or neutral primitives                | Infrastructure and feature policy                                                                                   |
+| Shared capability   | Slices depend on the same cohesive subsystem, not only on the same words | Slice membership, permissions, navigation, user journeys, and coordination between slices                           |
+| Shared presentation | A control accepts only values and callbacks or intents                   | Feature state, persistence, navigation, remote APIs, labels, permissions, loading rules, empty states, and commands |
 
-Similar syntax is insufficient. Duplicate a small amount of code when the business meaning differs.
+A shared capability also needs all of these:
 
-## Shared capability decision
+- One stable purpose and one owner.
+- A narrow facade instead of public storage, transport, or workflow modules.
+- Adapters for persistence, remote integration, or indexing only when they serve the shared purpose consistently.
+- Evidence that the extraction removes competing sources of truth or duplicated invariants, not only files.
 
-Use a shared capability or internal platform when multiple slices depend on the same cohesive subsystem rather than only the same vocabulary. Require all of these conditions:
+If a capability starts to coordinate slices, return that decision to composition. If a reusable control starts to read feature state or to dispatch feature operations, return that behavior to the owning slice.
 
-- Give the subsystem one stable purpose and one clear owner.
-- Expose it through a narrow façade rather than its internal storage, transport, or workflow modules.
-- Keep slice-specific membership, permissions, navigation, and user journeys out of it.
-- Let it own persistence, remote integration, indexing, or other adapters only when those mechanisms serve the shared purpose consistently.
-- Confirm that extracting it reduces competing sources of truth or duplicated invariants rather than merely reducing file count.
+**Shared entity, distinct workflows.** Two capabilities can use one canonical entity without becoming one slice. For example, `owned-items` and `saved-items` can both use an `item-catalog` capability. It owns canonical identity, metadata, persistence, remote synchronization, search projection, and ordering behind a narrow facade. Each slice keeps its membership rules, commands, empty states, errors, permissions, and user journeys.
 
-Do not let a shared capability coordinate otherwise independent slices. Return multi-slice product decisions to the application/composition layer.
-
-### Shared entity, distinct workflows
-
-Two capabilities may operate on the same canonical entity without becoming one slice. For example, `owned-items` and `saved-items` may consume a shared `item-catalog` capability that owns canonical identity, metadata, persistence, remote synchronization, search projection, and ordering behind a narrow façade. Keep membership rules, commands, empty states, errors, permissions, and user journeys inside their respective slices. Share a neutral list renderer separately when its presentation semantics match. Let a separate `item-detail` capability serve both through an `OpenItem` intent.
-
-This pattern preserves one source of truth without coupling distinct reasons to change.
-
-## Shared presentation
-
-Share presentation code when it accepts values and callbacks or intents and has no knowledge of feature state, feature persistence, navigation, or remote APIs. Keep feature-specific labels, permissions, loading rules, empty states, and commands in the slice.
-
-If a reusable control starts reading global feature state or dispatching feature-specific operations, return that behavior to the owning slice.
+A neutral list renderer is shared separately when its presentation semantics match. A separate `item-detail` slice serves both through an `OpenItem` intent. The result keeps one source of truth without coupling distinct reasons to change.
 
 ## Naming
 
-Use names that reveal capability and role:
-
 - Name slices after user or business capabilities, preferably nouns or goal phrases.
 - Name orchestration types after application roles such as root, shell, router, coordinator, state, or services.
-- Name messages after intent or completed facts.
+- Name messages after intents or completed facts.
 - Name use cases with verbs and outcomes.
-- Name shared kernels after the stable concept they govern.
-- Rename obsolete `controller`, `domain`, `screen`, or `service` terms when they no longer describe the new responsibility; retain them when they remain accurate in the host ecosystem.
+- Name a shared kernel after the stable concept that it governs.
+- Rename `controller`, `domain`, `screen`, `service`, and similar terms when they no longer describe the responsibility. Keep them when they stay accurate in the host ecosystem.
+- Do not use `manager`, `helper`, `common`, or `utils` unless the name is a precise, established concept. Do not use names that only repeat a framework primitive or hide ownership.
 
-Avoid names that merely repeat a framework primitive or hide ownership.
-
-## Architecture audit questions
-
-1. Can a reviewer explain each slice's capability in one sentence?
-2. Does a normal feature change remain mostly inside one slice?
-3. Can any feature reach another feature's private implementation?
-4. Does composition coordinate without implementing feature policy?
-5. Are infrastructure adapters free of product workflow decisions?
-6. Does every shared kernel item or capability have multiple current consumers with aligned semantics?
-7. Is control state owned close to its interaction?
-8. In stateful systems, is the relationship between global state and runtime services deliberate?
-9. Do façades expose only what external owners need?
-10. Are old layer names, compatibility wrappers, and empty directories gone?
+During a migration, check the names of root and shell roles, features, use cases, views, handlers, endpoints, intents, and events. Names must separate application state from runtime services, shared concepts from feature models, and adapters from product services. Do not rename established framework terms or clear domain vocabulary only for uniformity.

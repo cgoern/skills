@@ -47,7 +47,7 @@ Use unslop to edit this draft for AI patterns while preserving its meaning and t
 Each skill adapts to the host project:
 
 - `conventional-commit` obeys the Conventional Commits 1.0.0 specification. The skill also keeps each type and each scope that the host project uses in addition to the specification.
-- `vertical-slice-architecture` does not depend on a technology. The skill keeps the conventions of the host project while it groups the code around cohesive capabilities.
+- `vertical-slice-architecture` does not depend on a technology. The skill keeps the conventions of the host project while it groups the code around cohesive capabilities. The skill uses the boundary tools of the host project, or a repeatable search, to check the dependencies between slices.
 - `simplified-technical-english` restates ASD-STE100 Issue 9. The skill also records a deviation profile for code, identifiers, emitted strings, and markdown structure. The bundled word lists are a working subset, not the full dictionary.
 - `unslop` removes common AI writing patterns while preserving the intended meaning and tone. An agent can load it when it writes or edits prose that a person reads.
 
@@ -81,7 +81,7 @@ Replace each `<PLACEHOLDER>`. Delete a bullet that has no local fact.
 
 ```markdown
 - Use `vertical-slice-architecture` when you add a capability, or when you move code between features. Feature code is in `<FEATURE_PATH>/<capability>/`.
-- Cross-slice calls use `<MECHANISM_NAME>`. Do not restructure `<FROZEN_PATH>/`.
+- Cross-slice calls use `<MECHANISM_NAME>`. Run `<BOUNDARY_COMMAND>` to check the dependencies. Do not restructure `<FROZEN_PATH>/`.
 ```
 
 ### simplified-technical-english

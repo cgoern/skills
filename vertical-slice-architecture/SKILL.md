@@ -1,132 +1,109 @@
 ---
 name: vertical-slice-architecture
-description: Design, refactor, and review software systems using technology-agnostic Vertical Slice Architecture. Use when organizing a codebase around end-to-end capabilities, migrating from horizontal technical layers, or defining feature and composition boundaries. Also use when deciding what belongs in shared code or coordinating cross-feature workflows. Also use when aligning state ownership and internal naming during a capability-centered refactor. Also use when auditing a proposed VSA structure for coupling and scope drift. This skill works at the level of a capability boundary. Do not use it to decide where one helper file goes, or to rename folders with no boundary change.
+description: Design, review, or refactor a codebase around end-to-end capabilities with technology-agnostic Vertical Slice Architecture. Use when the user wants to organize code by feature instead of technical layers, migrate a layered codebase, define slice and composition boundaries, decide what belongs in shared code, coordinate workflows across features, or audit a structure for coupling and scope drift. Do not use it to place one helper file or to rename folders without a boundary change.
 ---
 
 # Vertical Slice Architecture
 
-Divide the software into cohesive capabilities so that one product change stays primarily inside one slice. Use the directory structure as evidence of ownership and dependency direction, not as the architecture itself.
+Organize code so that one product change stays inside one slice. Organize around why the system changes, not around the framework mechanism that implements it. Treat directories as evidence of ownership and dependency direction, not as the architecture itself.
 
-## Load the guidance
+## When to open the reference
 
-This file carries the role list, the shared-code tests, and the validation steps. Do not load a
-reference file that the task does not need.
+This file carries the workflow and the rules for every task. Open a section of [structure.md](references/structure.md) only when its decision comes up:
 
-Read [references/structure.md](references/structure.md) only in these conditions:
+- [Map the roles to the host](references/structure.md#map-the-roles-to-the-host): an API, a UI application, a CLI, a worker, or a monorepo.
+- [Enforce boundaries in the host](references/structure.md#enforce-boundaries-in-the-host): dependency checks and private internals.
+- [Slice anatomy and facades](references/structure.md#slice-anatomy-and-facades): the inside of a slice and what it exposes.
+- [Cross-slice coordination](references/structure.md#cross-slice-coordination): a workflow that spans slices.
+- [State ownership](references/structure.md#state-ownership): the owner of a state value or a runtime service.
+- [Shared-code decisions](references/structure.md#shared-code-decisions): duplication, shared kernel, shared capability, or shared presentation.
+- [Naming](references/structure.md#naming): names for slices, use cases, messages, and orchestration types.
 
-- You must apply the dependency rules between two roles, or record a deliberate exception.
-- You must select between a shared kernel and a shared capability.
-- Two capabilities use the same entity, and you must decide whether they are one slice.
-- You audit a structure and you need the ten audit questions.
+## Workflow
 
-Read [references/refactoring.md](references/refactoring.md) only when you move existing code. It
-gives the increment sequence, the naming pass, and the scope safeguards.
+1. **Set the contract.** Identify the task: analysis, design, implementation, review, or full refactor. Keep behavior unless the user asks for a change. Record scope exclusions such as tests, API changes, visual changes, persistence migrations, and deployment work. Preserve unrelated working-tree changes. Prefer moves, narrow facades, dependency changes, and accurate renames over speculative abstractions. Do not turn the request into an unrelated rewrite.
+2. **Discover.** Read the project instructions and use its native build and validation commands. Get a passing baseline, or record the failures that already exist. Map entry points, capabilities, user-visible workflows, state owners, runtime services, persistence, external integrations, and shared concepts. Separate orchestration from feature behavior, and note folders named after technical layers. Build the map from imports, call sites, and package manifests, not from file names.
+3. **Check the fit.** VSA is useful when two or more capabilities change independently. A small library, a single-purpose tool, or a pipeline whose stages are the product can already have the correct structure. Say so instead of forcing slices.
+4. **Map the boundaries.** Before you move files, assign each in-scope runtime module one role from the table below. For each slice, write its capability in one sentence and define its facade. Name each cross-slice intent and its coordinator. Name the owner of each state value and runtime service, and the consumers of each shared item. Leave tests, generated code, migrations, vendored code, build tooling, and documentation in their native layout unless the task includes them.
+5. **Change in increments.** Follow [Move existing code](#move-existing-code).
+6. **Validate.** Follow [Validate](#validate).
+7. **Report** the boundary map, important renames, and shared-code decisions with their consumers. Also report the coordination mechanism, the validation commands and results, deliberate exceptions, remaining risks, and excluded work.
 
-## Make the task contract
+## Roles
 
-Find the type of task that the user wants: analysis, design, implementation, review, or a full refactor. Keep the behavior unless the user explicitly asks for a behavior change.
+| Role                    | Owns                                                                                                                               | Must not become                                       |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Entry point             | Process startup and delegation to composition                                                                                      | A second composition root                             |
+| Application/composition | Bootstrap, lifecycle, shell, routing, global coordination, and cross-slice intent handling                                         | A home for feature rules or data access details       |
+| Feature slice           | One capability from input to outcome: its model, use cases, presentation or delivery, data mapping, and slice-specific persistence | A technical layer or a grab bag of screens            |
+| Shared kernel           | Stable vocabulary, contracts, and neutral primitives with the same meaning for every consumer                                      | A dumping ground                                      |
+| Shared capability       | One cohesive cross-slice subsystem with one owner and a narrow facade. It can own its adapters.                                    | A hidden composition layer or a speculative framework |
+| Infrastructure          | Replaceable technical mechanisms: transport, persistence engines, telemetry, filesystem access, and platform integration           | The owner of product workflows                        |
 
-Record each scope exclusion, for example:
+Folder names can differ. Keep the roles and the directions when the host uses packages, modules, namespaces, crates, projects, or assemblies.
 
-- Tests
-- API changes
-- Visual changes
-- Persistence migrations
-- Deployment work
+## Dependency direction
 
-Do not change an architecture request into an unrelated rewrite. Prefer moves, narrow facades, dependency changes, and role-accurate renames over speculative abstractions.
+```text
+entry             -> application
+application       -> feature facades, shared kernel, shared capabilities, infrastructure
+feature           -> its own slice, shared kernel, shared capabilities, infrastructure
+shared capability -> shared kernel, infrastructure
+shared kernel     -> shared kernel
+infrastructure    -> shared kernel, external technology
+```
 
-## Discover before the design
+- A feature never imports another feature. It sends an intent, a message, an event, or a command, and the application layer decides. Use the native mechanism of the host.
+- A feature reaches the application layer only through a narrow, feature-neutral contract or host-native context access. For example, it can read an environment or context object. Access to a composition implementation is a reverse dependency: redesign it, or record it as an exception.
+- Infrastructure can implement a port contract that an inner role owns. It holds no product policy.
+- Shared code never imports a feature or the application layer. A shared kernel stays infrastructure-neutral: shared code that needs adapters is a shared capability.
+- Add a port only when adapter replacement or testability justifies it.
+- Accept an exception only with a record of its owner and its direction. Also record why it is cheaper and clearer than the preferred direction.
 
-1. Read the instructions of the host project and use its native build and validation commands.
-2. Map entry points, product capabilities, user-visible workflows, state owners, runtime services, persistence, external integrations, and shared concepts.
-3. Trace dependencies and cross-capability calls. Identify the difference between orchestration and feature behavior.
-4. Identify names and folders that describe technical layers instead of ownership.
-5. Before you edit the code, make a passing baseline or tell the user about the failures that already exist.
+## Shared code
 
-Use evidence from the code and from dependency searches. Do not decide a boundary from a filename only.
+Move code into shared ownership only when all four tests pass:
 
-## Produce a boundary map
+1. Two or more current slices need it now.
+2. It means the same thing to each consumer: the same semantics, invariants, and lifecycle, not only a similar shape.
+3. It can change without learning feature-specific policy.
+4. A fix or change to it must reach all its consumers together.
 
-Classify each responsibility into one of these roles:
+Share only canonical identity, stable domain vocabulary, query or ordering semantics, and stateless presentation. Share each only when it passes the tests. Keep distinct workflows in distinct slices, even when they show the same entity or list. Duplicate a little code when the meaning differs. Never use `shared` as a temporary home for code without a clear owner.
 
-- **Entry point** - start the system and give control to the application layer.
-- **Application/composition** - bootstrap, navigation or delivery shell, global coordination, lifecycle, and cross-slice intent handling.
-- **Feature slice** - one end-to-end capability, with the behavior and the adapters that are specific to that capability.
-- **Shared kernel** - stable concepts or reusable presentation primitives with identical semantics across multiple slices.
-- **Shared capability/internal platform** - a cohesive cross-slice subsystem with stable semantics, its own facade, and proven consumers.
-- **Infrastructure** - technical mechanisms, for example transport, persistence engines, telemetry, filesystem access, and platform integration.
+## Move existing code
 
-Define the allowed dependency direction before you move files. Give every mutable state value, runtime capability, workflow, and shared abstraction one clear owner.
+1. Create the target top-level boundaries.
+2. Migrate one representative pilot capability end to end: its model, workflow, presentation or delivery, and slice-specific data access.
+3. Move only the infrastructure and shared concepts whose ownership the pilot proves. Add the pilot's facade, and replace its direct cross-feature calls with intents that composition handles.
+4. Repeat for each capability. Grow shared and infrastructure ownership from demonstrated use.
+5. Slim the entry point and the composition layer after feature ownership is settled.
+6. Rename what still encodes the old layers.
+7. Delete obsolete wrappers, re-exports, module declarations, and empty legacy directories. Keep the old and new structures in parallel only when a staged rollout requires it.
 
-## Refactor by capability
+In a small, well-understood system, moving stable infrastructure or proven shared concepts first can reduce churn. Treat that as a deliberate choice, not a prerequisite. Keep the build passing between increments when practical. Prefer moves that version control recognizes, and focused edits over rewrites.
 
-Move one coherent slice at a time. Keep these parts of the slice close together:
+Unless the task requires it, do not upgrade dependencies or add frameworks, code generators, or architecture libraries. Do not extract an abstraction only to remove visual duplication, and do not move feature policy into global state for convenience.
 
-- The internal model
-- The use cases
-- The presentation code or the delivery code
-- The data mapping
-- The slice-specific persistence
+## Validate
 
-Expose only the smallest surface that is necessary for the composition layer or other approved consumers.
+Check the dependencies with evidence. Use the boundary tool of the host when it has one. Otherwise, search the imports and manifest dependencies of each slice for the paths, namespaces, or package names of other units. Put the search command in the report. Look for:
 
-Replace each direct feature-to-feature call with one of these mechanisms:
+- feature-to-feature imports, and features that reach composition internals or unrestricted global state
+- shared code or infrastructure that imports feature or application policy
+- imports that bypass a facade, and internals that the host could keep private
+- shared items with fewer than two consumers, and competing sources of truth for one canonical identity
+- old layer paths, compatibility re-exports, stale module declarations, and empty directories
 
-- An explicit intent
-- A message
-- An event
-- A command
-- Application-level orchestration
+Then judge what a search cannot show:
 
-Keep the mechanism native to the host technology. Keep the architectural direction.
+- Each slice's capability fits in one sentence, and a typical change to it stays in the slice.
+- Entry points are thin. Composition coordinates and holds no feature policy.
+- Each facade exposes only what composition and approved consumers use.
+- Every mutable state value, runtime service, and workflow has one owner, and control state lives next to its interaction.
 
-Rename internals as part of the refactor when a name encodes an obsolete layer or responsibility. Prefer capability and role names. It is better not to use vague containers, for example `manager`, `helper`, `common`, or `utils`. Use one of these names only when the name gives a precise and established concept.
+Run the native formatter, build or type check, linter, in-scope tests, and a whitespace check such as `git diff --check`. Do not write tests that the user excluded. Inspect the final diff for unintended changes to behavior, schema, public API, dependencies, lockfiles, generated files, or configuration. Compilation alone does not prove behavior: state what ran and what did not.
 
-## Govern shared code
+## Judgment
 
-Move code into shared ownership only when you have evidence of all of these conditions:
-
-1. The code is necessary for two current slices or more.
-2. The slices use the same semantics and invariants, not only similar shapes.
-3. The abstraction can stay feature-neutral.
-4. The likely changes to the abstraction belong to all the consumers together.
-
-Keep distinct workflows as distinct slices, even when the workflows display the same entity or list. Share only these items, and only when each item obeys the four tests above:
-
-- The canonical identity
-- The stable domain vocabulary
-- The query semantics or the ordering semantics
-- The stateless presentation
-
-Do not use `shared` as a temporary location for code with an unclear owner.
-
-## Validate architecture and behavior
-
-After the implementation:
-
-1. Find forbidden feature-to-feature dependencies and legacy layer names.
-2. Make sure that the entry points are thin and that the composition layer contains coordination, not feature policy.
-3. Make sure that every feature exposes a narrow facade. If the technology can keep the internals private, make sure that the internals stay private.
-4. Classify feature dependencies on application context as narrow contracts, host-native context access, or deliberate exceptions. Reject access to composition implementation details.
-5. Do a check of each shared item again, against the shared-kernel criteria or the shared-capability criteria.
-6. Remove the empty legacy directories and the stale module declarations.
-7. Run the native formatting, build or type checks, linting, and existing tests of the host project that are in scope.
-8. Examine the final diff for accidental changes to behavior, dependencies, configuration, or generated files.
-
-Tell the user about the new boundary map, the important naming changes, the validation evidence, and the deliberate exceptions.
-
-## Apply judgment
-
-Do not assume that VSA makes these necessary:
-
-- A universal folder tree
-- One file per use case
-- CQRS
-- Domain-driven design
-- Dependency injection
-- Microservices
-
-Add one of these patterns only when the system gets a benefit from it independently.
-
-Prefer a modest shared kernel and slightly duplicated slice code over a premature abstraction that couples unrelated capabilities. Extract the shared code after the evidence shows semantic identity.
+VSA does not require a universal folder tree, one file per use case, CQRS, domain-driven design, dependency injection, or microservices. Add one of these only when the system benefits from it independently. Prefer a modest shared kernel and slightly duplicated slice code over a premature abstraction that couples unrelated capabilities. Extract shared code after the evidence shows semantic identity.
