@@ -1,6 +1,6 @@
 # ASD-STE100 writing rules
 
-This reference restates the 53 writing rules and the eight general recommendations of ASD-STE100 Simplified Technical English, Issue 9 (2025-01-15). The rule numbers agree with the specification. The wording and the examples are not a copy of the specification. Get the specification at no cost from <https://www.asd-ste100.org/>.
+This reference summarizes Part 1 of [ASD-STE100 Issue 9](https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf) (15 January 2025). Use the rule and general recommendation numbers below to find the original guidance. Software examples illustrate local applications.
 
 Issue 9 changed some terms. If you read an older source, note these changes:
 

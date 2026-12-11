@@ -1,10 +1,9 @@
 # STE for software and agent text
 
-ASD-STE100 was written for aerospace maintenance documentation. This reference tells you how to use STE for software text and agent text. It gives the text-type classification, the deviation profile, and a worked example for each artifact type.
+This is local guidance for applying [ASD-STE100 Issue 9](https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf) to software. Rule numbers refer to Part 1. Examples use invented software and should draw facts only from the context supplied with each example.
 
 ## Contents
 
-- [Why STE helps a software text](#why-ste-helps-a-software-text)
 - [Classify the artifact](#classify-the-artifact)
 - [The deviation profile](#the-deviation-profile)
 - [Prompts, system messages, and agent instructions](#prompts-system-messages-and-agent-instructions)
@@ -15,20 +14,6 @@ ASD-STE100 was written for aerospace maintenance documentation. This reference t
 - [AGENTS.md and agent configuration files](#agentsmd-and-agent-configuration-files)
 - [The before-and-after comparison](#the-before-and-after-comparison)
 - [What STE does not control](#what-ste-does-not-control)
-
-## Why STE helps a software text
-
-A software text has three readers: a person, a translation engine, and a different agent. The three readers fail in the same way. They fail when one sentence has two meanings.
-
-STE removes the frequent causes of two meanings:
-
-- A word with two parts of speech. "Check the lock state" can be a command or a noun phrase.
-- A long multi-word noun. "user request rate limit config" has no clear structure.
-- A pronoun with two possible referents. "It returns null" does not identify the function.
-- The passive voice with no agent. "The file is deleted" does not tell you what deletes it.
-- A phrasal verb. "Back up the store" and "back up" have different meanings.
-
-A model that reads an ambiguous instruction must select one meaning. STE removes the selection.
 
 ## Classify the artifact
 
@@ -63,11 +48,11 @@ Record each deviation. Do not use a deviation to keep a word that an approved wo
 
 ## Prompts, system messages, and agent instructions
 
-A prompt is procedural text. Each instruction must be a command. Remove each modal verb that is not "must" or "can".
+Write required actions as commands. Express conditions, options, and recommendations with their original force.
 
 > Not STE: You should try to ensure that the response is formatted appropriately, and you may want to include examples if it would be helpful.
 >
-> STE: Write the response in the specified format. If an example makes the format clear, include one example.
+> STE: We recommend the specified response format. You can include examples if they help the reader.
 
 Rules that the example uses: 5.3 (imperative), 3.4 (no complex auxiliary construction), 1.1 (`ensure`, `appropriately`, and `helpful` are not approved), 5.1 (20 words).
 
@@ -85,6 +70,8 @@ Give one instruction in each sentence (rule 5.2). Put a list of conditions in a 
 
 A tool description has two parts. The first part tells the model what the tool is. The second part tells the model when to use the tool. Write the first part in descriptive style and the second part in procedural style.
 
+The tool schema specifies a read-only record lookup by identifier and optional filters for date, owner, and status.
+
 > Not STE: Utility that can be leveraged to retrieve records from the datastore, optionally filtering by a variety of criteria. Should be used whenever you need data.
 >
 > STE: This tool reads records from the datastore. You can filter the records by date, by owner, or by status.
@@ -93,7 +80,7 @@ A tool description has two parts. The first part tells the model what the tool i
 
 Rules that the example uses: 1.1 (`utility`, `leverage`, `retrieve`, `criteria` are not approved), 3.6 (active voice), 3.5 (no `-ing` form as a verb), 5.3 (imperative), 9.4 (consistent terminology for `record`).
 
-Write a parameter description as one descriptive sentence. Give the type, the meaning, and the default value.
+Use the parameter schema for its type, unit, and default. In this example, the schema defines an optional timeout in seconds with a default of 30.
 
 > Not STE: timeout - How long to wait (optional)
 >
@@ -103,7 +90,7 @@ Use the same technical noun each time (rule 1.11). Do not write "record" in one 
 
 ## Log messages and error messages
 
-A log message is descriptive. It tells the reader what occurred. Use the simple past tense or the simple present tense.
+In this example, the server writes the log message. A log message is descriptive. It tells the reader what occurred. Use the simple past tense or the simple present tense.
 
 > Not STE: Failed retrieving user prefs; falling back to defaults
 >
@@ -111,7 +98,7 @@ A log message is descriptive. It tells the reader what occurred. Use the simple 
 
 Rules that the example uses: 8.1 (no semicolon), 3.5 (no `-ing` form as a verb), 4.2 (no omitted words), 3.6 (active voice, with an agent).
 
-An error message has two parts. The first part is descriptive and gives the cause. The second part is procedural and gives the remedy.
+Give the cause and remedy when the error details establish them. In this example, the validator identifies the port field and its permitted range of 1 through 65535. If only the generic error is known, keep the description general.
 
 > Not STE: Invalid configuration
 >
@@ -145,7 +132,7 @@ Classify each block. An overview is descriptive. An installation procedure is pr
 
 Give the information gradually (rule 6.1). Write a maximum of six sentences in each paragraph (rule 6.6).
 
-Use a vertical list when a sentence contains three items or more (rule 4.3). Each list item is a different sentence, and each item has its own word limit (rule 8.4).
+Use a vertical list when it makes complex material easier to follow (Part 1, rule 4.3). Each list item is a different sentence, and each item has its own word limit (rule 8.4).
 
 Do not use marketing words. The dictionary does not approve "powerful", "seamless", "robust", "blazing", or "simply".
 
@@ -155,11 +142,11 @@ An AGENTS.md file gives instructions to an agent. Thus, it is procedural text.
 
 > Not STE: Tests should generally be run before committing, though it's fine to skip them for docs-only changes.
 >
-> STE: Run the tests before you make a commit. If the commit changes only documentation, you can skip the tests.
+> STE: We recommend that you run the tests before you commit. You can skip the tests for documentation-only changes.
 
 Rules that the example uses: 5.3 (imperative), 1.1 (`should` and `generally` are not approved), 4.2 (no contractions), 5.1 (20 words).
 
-Write a rule as a command, not as a preference. STE has "must" and "can". It does not have "should", "may", "might", or "would". This removes the ambiguity between a requirement and a recommendation.
+Identify the original intent before you choose a verb. A condition, a suggestion, and a requirement can all use “should” in ordinary English.
 
 | Intent         | STE form                                 |
 | -------------- | ---------------------------------------- |
@@ -170,7 +157,7 @@ Write a rule as a command, not as a preference. STE has "must" and "can". It doe
 
 ## The before-and-after comparison
 
-The default output is the new text only. When the user asks for a comparison, give a table. Give one row for each change, and give the rule number.
+For a rewrite, lead with the new text. For a review, give findings. When the user asks for a comparison, give a table. Give one row for each change, and give the rule number.
 
 | Rule | Before                          | After                                              | Cause                                           |
 | ---- | ------------------------------- | -------------------------------------------------- | ----------------------------------------------- |

@@ -1,6 +1,6 @@
 # Word choice in Simplified Technical English
 
-This reference tells you how to select words for STE. It restates the dictionary principles of ASD-STE100 Issue 9 and gives replacement tables. The word lists are factual data from the specification. Get the full dictionary at no cost from <https://www.asd-ste100.org/>.
+Use Part 2 of [ASD-STE100 Issue 9](https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf) to verify a word by headword, part of speech, and intended meaning. The tables here give selected alternatives and software examples.
 
 ## Contents
 
@@ -10,6 +10,7 @@ This reference tells you how to select words for STE. It restates the dictionary
 - [Frequent errors](#frequent-errors)
 - [Replacements for software and agent text](#replacements-for-software-and-agent-text)
 - [Approved verbs](#approved-verbs)
+- [The project verb glossary](#the-project-verb-glossary)
 - [Technical noun categories](#technical-noun-categories)
 - [Technical verb categories](#technical-verb-categories)
 - [Phrasal verbs](#phrasal-verbs)
@@ -57,112 +58,112 @@ The dictionary gives nouns in the singular form only. The plural form of a count
 
 ## Frequent errors
 
-The specification gives this list of the errors that writers make most frequently. Learn it first. It removes a large part of the work.
+Choose the replacement that describes what the source says. If none fits, rewrite the sentence around the action or condition.
 
-| Not STE          | STE                                        |
-| ---------------- | ------------------------------------------ |
-| acceptable (adj) | PERMITTED (adj)                            |
-| alternate (adj)  | ALTERNATIVE (adj)                          |
-| any (adj)        | Use no word, or a different construction   |
-| avoid (v)        | PREVENT (v)                                |
-| both (adj)       | THE TWO (TN)                               |
-| check (v)        | CHECK (n)                                  |
-| complete (adj)   | COMPLETED (adj)                            |
-| cover (v)        | COVER (TN)                                 |
-| damage (v)       | DAMAGE (n)                                 |
-| ensure (v)       | MAKE SURE (v)                              |
-| fit (v)          | INSTALL (v)                                |
-| follow (v)       | OBEY (v)                                   |
-| further (adj)    | MORE (adj)                                 |
-| further (adv)    | MORE (adv)                                 |
-| have to (v)      | Use an action verb in the imperative form  |
-| however (adv)    | BUT (conj)                                 |
-| insert (v)       | PUT (v)                                    |
-| main (adj)       | PRIMARY (adj)                              |
-| may (v)          | CAN (v)                                    |
-| need (v)         | NECESSARY (adj)                            |
-| now (adv)        | AT THIS TIME                               |
-| old (adj)        | REMAINING (adj), USED (adj), EXPIRED (adj) |
-| over (prep)      | ABOVE (prep), ON (prep), ALONG (prep)      |
-| people (n)       | PERSON (n), PERSONNEL (n)                  |
-| perform (v)      | DO (v)                                     |
-| portion (n)      | PART (n)                                   |
-| press (v)        | PUSH (v)                                   |
-| reach (v)        | GET (v)                                    |
-| repeat (v)       | DO (v) ... AGAIN                           |
-| required (v)     | NECESSARY (adj)                            |
-| rotate (v)       | TURN (v)                                   |
-| secure (v)       | ATTACH (v), SAFETY (v)                     |
-| shall (v)        | MUST (v)                                   |
-| should (v)       | MUST (v)                                   |
-| since (conj)     | BECAUSE (conj)                             |
-| test (v)         | TEST (n)                                   |
-| therefore (adv)  | THUS (adv), AS A RESULT                    |
-| under (prep)     | BELOW (prep), IN (prep), LESS THAN         |
-| using (v)        | USE (v), WITH (prep)                       |
+| Source word      | Choose by meaning                                                                                                                                                                        |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| acceptable (adj) | PERMITTED (adj)                                                                                                                                                                          |
+| alternate (adj)  | ALTERNATIVE (adj)                                                                                                                                                                        |
+| any (adj)        | Use no word, or a different construction                                                                                                                                                 |
+| avoid (v)        | PREVENT (v)                                                                                                                                                                              |
+| both (adj)       | THE TWO (TN)                                                                                                                                                                             |
+| check (v)        | Use the noun CHECK for an inspection (“do a check of the exit code”).                                                                                                                    |
+| complete (adj)   | COMPLETED (adj)                                                                                                                                                                          |
+| cover (v)        | Use the noun COVER for a part (“put the cover on the container”). For scope, describe what the document includes.                                                                        |
+| damage (v)       | Use the noun DAMAGE (“the command can cause damage”).                                                                                                                                    |
+| ensure (v)       | MAKE SURE (v)                                                                                                                                                                            |
+| fit (v)          | INSTALL for fitting a part. For size or compatibility, describe which parts go together.                                                                                                 |
+| follow (v)       | FOLLOW in a sequence (“step B follows step A”). OBEY for compliance with an instruction.                                                                                                 |
+| further (adj)    | MORE (adj)                                                                                                                                                                               |
+| further (adv)    | MORE (adv)                                                                                                                                                                               |
+| have to (v)      | Use an action verb in the imperative form                                                                                                                                                |
+| however (adv)    | BUT (conj)                                                                                                                                                                               |
+| insert (v)       | PUT (v)                                                                                                                                                                                  |
+| main (adj)       | PRIMARY (adj)                                                                                                                                                                            |
+| may (v)          | CAN for permission (“you can remove it”) or a possible event (“it can break”). Preserve uncertainty and identify who has permission when that matters.                                   |
+| need (v)         | NECESSARY (adj)                                                                                                                                                                          |
+| now (adv)        | AT THIS TIME                                                                                                                                                                             |
+| old (adj)        | REMAINING for a quantity left, USED for prior use, EXPIRED for elapsed validity. Keep age or previous version explicit when that is the distinction.                                     |
+| over (prep)      | ABOVE for position, ON for contact, ALONG for a path. For a numerical threshold, give the comparison.                                                                                    |
+| people (n)       | PERSON for an individual. PERSONNEL for staff.                                                                                                                                           |
+| perform (v)      | DO (v)                                                                                                                                                                                   |
+| portion (n)      | PART (n)                                                                                                                                                                                 |
+| press (v)        | PUSH for a physical button. Preserve a specified input gesture or literal UI label.                                                                                                      |
+| reach (v)        | GET (v)                                                                                                                                                                                  |
+| repeat (v)       | DO (v) ... AGAIN                                                                                                                                                                         |
+| required (v)     | NECESSARY (adj)                                                                                                                                                                          |
+| rotate (v)       | TURN (v)                                                                                                                                                                                 |
+| secure (v)       | ATTACH for fastening. SAFETY for installing a device that prevents loosening. For data protection, name the protection the source specifies.                                             |
+| shall (v)        | MUST for a requirement. For a statement about the future, describe what will happen.                                                                                                     |
+| should (v)       | MUST for an obligation. IF for a condition (“should the light go out”). For advice, keep the recommendation (“we recommend a backup”). For an expected result, preserve the uncertainty. |
+| since (conj)     | BECAUSE for a cause. For elapsed time, keep the starting event or date.                                                                                                                  |
+| test (v)         | Use the noun TEST for an instruction (“do a test of the new function”). Keep a named software operation exact.                                                                           |
+| therefore (adv)  | THUS (adv), AS A RESULT                                                                                                                                                                  |
+| under (prep)     | BELOW for position, IN for a state, LESS THAN for a numerical limit.                                                                                                                     |
+| using (v)        | USE for an instruction to operate a tool. WITH can identify the tool if the sentence makes its role clear.                                                                               |
 
 ## Replacements for software and agent text
 
-These words occur frequently in agent output, prompts, tool descriptions, and code documentation. The dictionary does not approve them. The table gives the approved alternatives.
+These words occur frequently in agent output, prompts, tool descriptions, and code documentation. Choose an alternative only when it preserves the meaning. Part 1, rule 1.12 permits technical verbs for specific computer operations.
 
-| Not STE           | STE                                 |
-| ----------------- | ----------------------------------- |
-| ability (n)       | CAN (v)                             |
-| able (adj)        | CAN (v)                             |
-| achieve (v)       | GET (v)                             |
-| additional (adj)  | MORE (adj)                          |
-| allow (v)         | LET (v)                             |
-| among (prep)      | IN (prep)                           |
-| appropriate (adj) | APPLICABLE (adj)                    |
-| ascertain (v)     | MAKE SURE (v)                       |
-| assist (v)        | HELP (v)                            |
-| attempt (n, v)    | TRY (v)                             |
-| cease (v)         | STOP (v)                            |
-| commence (v)      | START (v)                           |
-| conduct (v)       | DO (v)                              |
-| create (v)        | MAKE (v), CAUSE (v)                 |
-| delete (v)        | ERASE (v), REMOVE (v)               |
-| desired (adj)     | NECESSARY (adj), CORRECT (adj)      |
-| determine (v)     | FIND (v), SELECT (v), CALCULATE (v) |
-| employ (v)        | USE (v), HAVE (v)                   |
-| enable (v)        | LET (v)                             |
-| execute (v)       | DO (v)                              |
-| facilitate (v)    | HELP (v)                            |
-| fast (adv)        | QUICKLY (adv)                       |
-| generally (adv)   | USUALLY (adv)                       |
-| generate (v)      | GIVE (v), SUPPLY (v)                |
-| handle (v)        | MOVE (v), USE (v)                   |
-| implement (v)     | DO (v)                              |
-| indicate (v)      | SHOW (v), IDENTIFY (v)              |
-| limitation (n)    | LIMIT (n)                           |
-| maintain (v)      | KEEP (v), HOLD (v)                  |
-| modify (v)        | CHANGE (v)                          |
-| note (v)          | RECORD (v)                          |
-| obtain (v)        | GET (v)                             |
-| once (conj)       | WHEN (conj)                         |
-| permit (v)        | LET (v)                             |
-| persist (v)       | CONTINUE (v)                        |
-| process (n)       | PROCEDURE (n)                       |
-| process (v)       | DO (v)                              |
-| proper (adj)      | CORRECT (adj)                       |
-| provide (v)       | GIVE (v), SUPPLY (v)                |
-| quick (adj)       | QUICKLY (adv)                       |
-| render (v)        | MAKE (v)                            |
-| require (v)       | NECESSARY (adj)                     |
-| several (adj)     | SOME (adj)                          |
-| support (v)       | HOLD (v), SUPPORT (TN)              |
-| terminate (v)     | STOP (v)                            |
-| throughout (prep) | DURING (prep)                       |
-| toward (prep)     | TO (prep)                           |
-| trigger (v)       | CAUSE (v), START (v)                |
-| upon (prep)       | ON (prep), WHEN (conj)              |
-| utilize (v)       | USE (v)                             |
-| valid (adj)       | CORRECT (adj), APPLICABLE (adj)     |
-| various (adj)     | DIFFERENT (adj)                     |
-| verify (v)        | MAKE SURE (v)                       |
-| via (prep)        | THROUGH (prep), WITH (prep)         |
-| within (prep)     | IN (prep)                           |
-| would (v)         | CAN (v)                             |
+| Source word       | Choose by meaning                                                                                                                   |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| ability (n)       | CAN (v)                                                                                                                             |
+| able (adj)        | CAN (v)                                                                                                                             |
+| achieve (v)       | GET (v)                                                                                                                             |
+| additional (adj)  | MORE (adj)                                                                                                                          |
+| allow (v)         | LET (v)                                                                                                                             |
+| among (prep)      | IN (prep)                                                                                                                           |
+| appropriate (adj) | APPLICABLE (adj)                                                                                                                    |
+| ascertain (v)     | MAKE SURE (v)                                                                                                                       |
+| assist (v)        | HELP (v)                                                                                                                            |
+| attempt (n, v)    | TRY (v)                                                                                                                             |
+| cease (v)         | STOP (v)                                                                                                                            |
+| commence (v)      | START (v)                                                                                                                           |
+| conduct (v)       | DO (v)                                                                                                                              |
+| create (v)        | MAKE an item. CAUSE an effect.                                                                                                      |
+| delete (v)        | ERASE stored data. REMOVE an item from a collection. Keep delete for a defined software operation if neither alternative is exact.  |
+| desired (adj)     | NECESSARY for a requirement, CORRECT for a target value. Keep a preference optional.                                                |
+| determine (v)     | FIND a fact, SELECT an option, CALCULATE a result from values.                                                                      |
+| employ (v)        | USE a tool or method. HAVE personnel for a stated role.                                                                             |
+| enable (v)        | LET for permission, or enable for a software control (1.12)                                                                         |
+| execute (v)       | DO (v)                                                                                                                              |
+| facilitate (v)    | HELP (v)                                                                                                                            |
+| fast (adv)        | QUICKLY (adv)                                                                                                                       |
+| generally (adv)   | USUALLY (adv)                                                                                                                       |
+| generate (v)      | GIVE a result or SUPPLY an output when describing delivery. If producing the output is a distinct step, say what the system makes.  |
+| handle (v)        | MOVE for physical handling, USE for operating an item. For an error or request, describe the response.                              |
+| implement (v)     | DO (v)                                                                                                                              |
+| indicate (v)      | SHOW a state or reading. IDENTIFY a particular item.                                                                                |
+| limitation (n)    | LIMIT (n)                                                                                                                           |
+| maintain (v)      | KEEP a condition, HOLD an item in position. For maintenance work, name the task.                                                    |
+| modify (v)        | CHANGE (v)                                                                                                                          |
+| note (v)          | RECORD when information must be written down. If the word introduces information, state the fact directly.                          |
+| obtain (v)        | GET (v)                                                                                                                             |
+| once (conj)       | WHEN for a condition. Keep a prerequisite explicit if one action must finish before the next.                                       |
+| permit (v)        | LET (v)                                                                                                                             |
+| persist (v)       | CONTINUE for an ongoing condition. For software that retains data, describe what it saves.                                          |
+| process (n)       | PROCEDURE for a sequence of instructions. Keep the technical noun for a running computer process.                                   |
+| process (v)       | DO for a task. For a defined computer operation, name the operation or keep its established technical verb.                         |
+| proper (adj)      | CORRECT (adj)                                                                                                                       |
+| provide (v)       | GIVE a person information. SUPPLY a component with an input.                                                                        |
+| quick (adj)       | Use QUICKLY (adv) to describe an action. Preserve a duration or response-time limit if the source gives one.                        |
+| render (v)        | MAKE for a change of state. For graphics, describe the rendering operation.                                                         |
+| require (v)       | NECESSARY (adj)                                                                                                                     |
+| several (adj)     | SOME (adj)                                                                                                                          |
+| support (v)       | HOLD for bearing a load. Use SUPPORT as a technical noun for a physical support. For software compatibility, state what works.      |
+| terminate (v)     | STOP (v)                                                                                                                            |
+| throughout (prep) | DURING (prep)                                                                                                                       |
+| toward (prep)     | TO (prep)                                                                                                                           |
+| trigger (v)       | CAUSE an effect. START an operation.                                                                                                |
+| upon (prep)       | ON for position. WHEN for the event that starts an action.                                                                          |
+| utilize (v)       | USE (v)                                                                                                                             |
+| valid (adj)       | CORRECT for a value that meets a rule. APPLICABLE for a rule that governs this case. For credentials, preserve the validity period. |
+| various (adj)     | DIFFERENT (adj)                                                                                                                     |
+| verify (v)        | MAKE SURE (v)                                                                                                                       |
+| via (prep)        | THROUGH for a path. WITH for the means or tool.                                                                                     |
+| within (prep)     | IN for location. Keep the deadline or bound when the source gives a time or quantity.                                               |
+| would (v)         | CAN for capability. For a conditional result, keep the condition and the strength of the prediction.                                |
 
 Some software verbs are technical verbs in category 2. Refer to [Technical verb categories](#technical-verb-categories). You can use them, but only when no approved verb gives the same meaning.
 
@@ -172,37 +173,35 @@ These 208 verbs are approved in the dictionary. Use an approved verb before you 
 
 ABSORB, ACCEPT, ACTIVATE, ADAPT, ADD, ADJUST, AGREE, ALIGN, APPLY, ARM, ASSEMBLE, ATTACH, BALANCE, BE, BECOME, BEND, BLEED, BLOW, BOND, BREAK, BREATHE, BURN, BYPASS, CALCULATE, CALIBRATE, CAN, CANCEL, CANNOT, CATCH, CAUSE, CHANGE, CHARGE, CLEAN, CLOSE, COLLECT, COME, COME ON, COMPARE, COMPLETE, COMPRESS, CONNECT, CONTACT, CONTAIN, CONTINUE, CONTROL, CORRECT, COUNT, CUT, DEACTIVATE, DECREASE, DE-ENERGIZE, DEFLATE, DEFUEL, DEPLOY, DISARM, DISASSEMBLE, DISCARD, DISCONNECT, DISENGAGE, DIVIDE, DO, DRAIN, DRINK, DRY, EAT, EJECT, ENERGIZE, ENGAGE, ERASE, EXAMINE, EXPAND, EXTEND, EXTINGUISH, FALL, FEATHER, FEEL, FILL, FIND, FIRE, FLASH, FLOW, FLUSH, FOLD, FOLLOW, FREEZE, GET, GIVE, GO, GO OFF, GROUND, HANG, HAVE, HEAR, HELP, HIT, HOLD, IDENTIFY, IGNORE, ILLUMINATE, INCLUDE, INCREASE, INFLATE, INSTALL, INTERCHANGE, ISOLATE, KEEP, KILL, KNOW, LATCH, LET, LIFT, LISTEN, LOCK, LOOK, LOOSEN, LOWER, LUBRICATE, MAKE, MAKE SURE, MEASURE, MELT, MIX, MONITOR, MOOR, MOVE, MULTIPLY, MUST, OBEY, OCCUR, OPEN, OPERATE, OVERRIDE, PAINT, PARK, POINT, POLISH, PREPARE, PRESSURIZE, PREVENT, PROTRUDE, PULL, PUSH, PUT, PUT ON, READ, RECEIVE, RECOMMEND, RECORD, RECYCLE, REFER, REFUEL, REJECT, RELEASE, REMOVE, REPAIR, REPLACE, RETRACT, RUB, SAFETY, SCHEDULE, SEAL, SEE, SELECT, SEND, SENSE, SET, SHAKE, SHOW, SIMULATE, SMELL, SMOKE, SOAK, SPEAK, SPILL, SPRAY, START, STAY, STOP, STOW, SUBTRACT, SUPPLY, SWALLOW, TAG, TAP, TELL, THINK, TIGHTEN, TILT, TORQUE, TOUCH, TOW, TRANSMIT, TRY, TUNE, TURN, TWIST, UNFOLD, UNLOCK, UNWIND, USE, WAIT, WALK, WANT, WEAR, WEIGH, WILL, WIND, WRITE
 
-Note that "FOLLOW" has the approved meaning "to come after". For the meaning "to comply with", use "OBEY".
-
 ## The project verb glossary
 
-Rule 1.8 tells you to record the technical verbs that your subject field approves. These verbs occur as instruction headings in software text. The dictionary does not approve them, and no approved verb gives the same meaning. Use the replacement when the table gives one. Use the technical verb when the table marks it `TV2`, because category 2 covers computer processes.
+Part 1, rule 1.12 covers technical verbs. This local glossary gives examples for software. These verbs occur as instruction headings in software text. The dictionary does not approve them, and no approved verb gives the same meaning. Use the replacement when the table gives one. Use the technical verb when the table marks it `TV2`, because category 2 covers computer processes.
 
-| Instruction verb  | Use instead                              |
-| ----------------- | ---------------------------------------- |
-| call (a function) | `TV2` call                               |
-| capture           | RECORD (v)                               |
-| classify          | `TV2` classify, or PUT ... IN A CATEGORY |
-| confirm           | MAKE SURE (v)                            |
-| define            | `TV2` define, or GIVE (v)                |
-| establish         | MAKE (v)                                 |
-| exercise          | `TV2` test, or DO A TEST OF              |
-| inspect           | EXAMINE (v)                              |
-| map               | `TV2` map                                |
-| mark              | TAG (v)                                  |
-| organize          | `TV2` sort, or PUT ... IN ORDER          |
-| prefer            | Refer to deviation 6 in `SKILL.md`       |
-| recheck           | DO A CHECK ... AGAIN                     |
-| rename            | `TV2` rename                             |
-| report            | TELL (v), RECORD (v)                     |
-| revalidate        | `TV2` validate ... AGAIN                 |
-| route             | SEND (v)                                 |
-| run (a command)   | `TV2` run                                |
-| search            | FIND (v)                                 |
-| separate          | DIVIDE (v), ISOLATE (v)                  |
-| surface           | SHOW (v), TELL (v)                       |
-| trace             | `TV2` trace, or FOLLOW (v)               |
-| treat ... as      | USE ... AS                               |
+| Instruction verb  | Use instead                                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------- |
+| call (a function) | `TV2` call                                                                                              |
+| capture           | RECORD (v)                                                                                              |
+| classify          | PUT ... IN A CATEGORY for grouping. Keep classify for a defined software operation (technical verb).    |
+| confirm           | MAKE SURE (v)                                                                                           |
+| define            | GIVE a definition. Keep define for a formal software declaration (technical verb).                      |
+| establish         | MAKE (v)                                                                                                |
+| exercise          | DO A TEST OF for an instruction to a person. Keep test for a named software operation (technical verb). |
+| inspect           | EXAMINE (v)                                                                                             |
+| map               | `TV2` map                                                                                               |
+| mark              | TAG (v)                                                                                                 |
+| organize          | PUT ... IN ORDER when order matters. Use sort for the software operation (technical verb).              |
+| prefer            | Preserve a preference as a recommendation                                                               |
+| recheck           | DO A CHECK ... AGAIN                                                                                    |
+| rename            | `TV2` rename                                                                                            |
+| report            | TELL someone information. RECORD it when a lasting record is required.                                  |
+| revalidate        | `TV2` validate ... AGAIN                                                                                |
+| route             | SEND (v)                                                                                                |
+| run (a command)   | `TV2` run                                                                                               |
+| search            | FIND (v)                                                                                                |
+| separate          | DIVIDE into parts. ISOLATE an item from others.                                                         |
+| surface           | SHOW information in an interface. TELL a person what happened.                                          |
+| trace             | Keep trace for diagnostic tracing (technical verb). Use FOLLOW when one event comes after another.      |
+| treat ... as      | USE ... AS                                                                                              |
 
 Do not add a verb to this table when an approved verb gives the same instruction. Rule 1.12 permits a technical verb only when the approved dictionary cannot make the sentence.
 
@@ -243,9 +242,9 @@ Rule 1.12 gives four categories:
 
 1. **Manufacturing processes.** Six subcategories: remove material, add material, attach material, change the properties of a material, change the surface finish, change the shape.
 2. **Computer processes and applications.**
-    - Input and output: click, digitize, enter, press, print, swipe, tap, type
-    - User interface and applications: clear, close, copy, cut, delete, deselect, disable, drag, enable, encrypt, erase, filter, highlight, maximize, minimize, navigate, open, paste, save, scroll, sort, store, validate, zoom in, zoom out
-    - System operations: abort, boot, communicate, debug, download, format, install, load, manage, process, reboot, update, upgrade, upload
+   - Input and output: click, digitize, enter, press, print, swipe, tap, type
+   - User interface and applications: clear, close, copy, cut, delete, deselect, disable, drag, enable, encrypt, erase, filter, highlight, maximize, minimize, navigate, open, paste, save, scroll, sort, store, validate, zoom in, zoom out
+   - System operations: abort, boot, communicate, debug, download, format, install, load, manage, process, reboot, update, upgrade, upload
 3. **Instructions and information for applicable subject fields.** Six subcategories: engineering and science, medical, civil and military operations, navigation, automotive and railway, energy and oil and gas.
 4. **Law and regulations.**
 
@@ -257,20 +256,18 @@ If an approved verb gives the same instruction or the same information, use the 
 
 Rule 9.3 does not permit phrasal verbs. A phrasal verb has two words or three words, and its meaning is different from the meaning of each word.
 
-| Not STE     | STE               |
-| ----------- | ----------------- |
-| carry out   | do                |
-| turn on     | start, energize   |
-| turn off    | stop, de-energize |
-| set up      | prepare, install  |
-| shut down   | stop              |
-| bring up    | show, start       |
-| fill out    | complete          |
-| put off     | delay             |
-| go through  | read, examine     |
-| back up (v) | make a backup     |
-
-A verb with a preposition is not a phrasal verb. "The water must go through the filter" is correct STE, because "through" keeps its own meaning.
+| Not STE     | STE                                                                                             |
+| ----------- | ----------------------------------------------------------------------------------------------- |
+| carry out   | do                                                                                              |
+| turn on     | start equipment, energize an electrical circuit                                                 |
+| turn off    | stop equipment, de-energize an electrical circuit                                               |
+| set up      | prepare for use, install a component                                                            |
+| shut down   | stop                                                                                            |
+| bring up    | show an existing view, start a service                                                          |
+| fill out    | complete                                                                                        |
+| put off     | delay                                                                                           |
+| go through  | read a document, examine an item. Keep literal movement, as in “water goes through the filter.” |
+| back up (v) | make a backup                                                                                   |
 
 ## How to add a technical noun
 

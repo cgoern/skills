@@ -1,25 +1,12 @@
 #!/usr/bin/env python3
-"""Mechanical STE checker for markdown text.
+"""Check selected ASD-STE100 Issue 9 patterns in Markdown or plain text.
 
-Tests only the rules that a script can decide. It does not test meaning, and it
-does not test the full 875-word dictionary. A clean run is necessary, not
-sufficient: a person must still apply rules 1.1, 1.3, 6.1, and 9.1.
-
-Rules tested: 1.14 (American spelling), 3.5 (-ing as a verb), 4.2 (contractions),
-5.1 (20 words), 6.3 (25 words), 6.6 (6 sentences), 8.1 (no semicolon),
-9.3 (phrasal verbs), GR-6 (Latin abbreviations), GR-8 (possessive form).
-
-Word count obeys rules 8.4 thru 8.7: a colon ends a sentence in a vertical list,
-each list item is a different sentence, text in parentheses counts as one word,
-and a hyphenated word or an identifier counts as one word.
-
-Deviations (SKILL.md): code fences, inline code, identifiers, paths, links,
-headings, table structure, and the frontmatter block are not tested.
-
-Usage:  check-ste.py [--descriptive] [--quiet] FILE [FILE ...]
-Exit:   0 = no findings, 1 = findings, 2 = usage error
+Findings are candidates for review. The vocabulary list and unit recognition
+are partial. Use the dictionary and human judgment to verify meaning and terms.
+Exit 0 for no findings, 1 for findings, and 2 for input or usage errors.
 """
 
+import argparse
 import pathlib
 import re
 import sys
@@ -49,8 +36,6 @@ NOT_APPROVED = {
     "conduct": "DO",
     "desired": "NECESSARY",
     "employ": "USE",
-    "enable": "LET",
-    "enables": "LETS",
     "ensure": "MAKE SURE THAT",
     "execute": "DO",
     "executes": "DOES",
@@ -79,7 +64,6 @@ NOT_APPROVED = {
     "retrieve": "GET",
     "several": "SOME",
     "shall": "MUST",
-    "should": "MUST",
     "since": "BECAUSE",
     "terminate": "STOP",
     "therefore": "THUS",
@@ -90,9 +74,6 @@ NOT_APPROVED = {
     "verify": "MAKE SURE THAT",
     "via": "THROUGH",
     "within": "IN",
-    "may": "CAN",
-    "might": "CAN",
-    "would": "CAN",
     "leverage": "USE",
     "robust": "(recast)",
     "powerful": "(recast)",
@@ -108,7 +89,6 @@ PHRASAL = {
     "bring up": "show",
     "fill out": "complete",
     "put off": "delay",
-    "go through": "read",
     "back up": "make a backup",
 }
 LATIN = {
@@ -152,203 +132,284 @@ EXEMPT = [
     "large language model",
     "prompt engineering",
 ]
-# -ing words that are technical nouns, or modifiers in one (rule 3.5 permits these).
-ING_OK = {
-    "during",
-    "string",
-    "thing",
-    "nothing",
-    "something",
-    "anything",
-    "everything",
-    "operating",
-    "engineering",
-    "meaning",
-    "warning",
-    "heading",
-    "setting",
-    "according",
-    "existing",
-    "remaining",
-    "following",
-    "missing",
-    "working",
-    "being",
-    "having",
-    "writing",
-    "reading",
-    "naming",
-    "tracking",
-    "routing",
-    "rendering",
-    "testing",
-    "logging",
-    "caching",
-    "handling",
-    "mapping",
-    "leading",
-    "trailing",
-    "encoding",
-    "formatting",
-    "debugging",
-    "learning",
-    "using",
-    "including",
-    "corresponding",
-    "underlying",
-    "matching",
+
+# These modals have multiple senses. The alternatives depend on the author's intent.
+MODALS = {
+    "should": "conditional: IF; requirement: MUST; advice: preserve the recommendation",
+    "may": "distinguish permission from possibility",
+    "might": "preserve uncertainty",
+    "would": "preserve the condition or intended degree of certainty",
 }
 
+LIST_MARKER = re.compile(r"^(?:\d+[.)]|[-+*])\s+")
+PROTECTED = re.compile(
+    r"(?P<ticks>`+).*?(?P=ticks)"
+    r'|"[^"]*"|“[^”]*”|(?<!\w)\x27[^\x27]+\x27(?!\w)|‘[^’]*’'
+    r"|<https?://[^>]+>|https?://[^\s)]+",
+    re.DOTALL,
+)
+# Common measurement symbols and names. A project can supply additional units.
+UNITS = (
+    "mm",
+    "cm",
+    "km",
+    "m",
+    "in",
+    "ft",
+    "µm",
+    "μm",
+    "nm",
+    "g",
+    "kg",
+    "mg",
+    "lb",
+    "oz",
+    "L",
+    "mL",
+    "V",
+    "mV",
+    "A",
+    "mA",
+    "W",
+    "kW",
+    "Hz",
+    "kHz",
+    "MHz",
+    "GHz",
+    "Pa",
+    "kPa",
+    "MPa",
+    "bar",
+    "psi",
+    "°C",
+    "°F",
+    "K",
+    "%",
+    "ms",
+    "s",
+    "min",
+    "h",
+    "seconds",
+    "minutes",
+    "hours",
+    "bytes",
+    "MB",
+    "GB",
+    "inches",
+    "feet",
+    "meters",
+    "millimeters",
+    "degrees",
+)
 
-def parse(text):
-    """Yield (lineno, testable_text, kind) with every deviation removed."""
-    out, fence, fm, in_list = [], False, False, False
-    for i, raw in enumerate(text.splitlines(), 1):
-        st = raw.strip()
-        if i == 1 and st == "---":
-            fm = True
-            out.append((i, "", "skip"))
+
+def blocks(text):
+    """Join soft wraps. Each list item, paragraph, or table cell has its own budget."""
+    pending = []
+    start = 1
+    kind = "descriptive"
+    fence = None
+    lines = text.splitlines()
+    first = 0
+    if lines and lines[0].strip() == "---":
+        for end in range(1, len(lines)):
+            if lines[end].strip() in {"---", "..."}:
+                first = end + 1
+                break
+    for i, raw in enumerate(lines[first:], first + 1):
+        line = raw.strip()
+        if fence:
+            if re.fullmatch(re.escape(fence[0]) + "{" + str(len(fence)) + ",}", line):
+                fence = None
             continue
-        if fm:
-            out.append((i, "", "skip"))
-            if st == "---":
-                fm = False
+        opening = re.match(r"^(`{3,}|~{3,})", line)
+        item = LIST_MARKER.match(line)
+        table = line.startswith("|")
+        skip = not line or line.startswith(("#", ">")) or bool(opening)
+        if skip or item or table:
+            if pending:
+                yield start, " ".join(pending), kind
+                pending = []
+            kind = "descriptive"
+        if opening:
+            fence = opening.group()
+        if skip:
             continue
-        if st.startswith("```") or st.startswith("~~~"):
-            fence = not fence
-            out.append((i, "", "skip"))
+        if table:
+            # Protect code and quoted labels that contain the table delimiter.
+            cells = re.split(r"(?<!\\)\|", PROTECTED.sub(CODE, line.strip("|")))
+            for cell in cells:
+                if cell.strip() and not re.fullmatch(r"[\s:-]+", cell):
+                    yield i, cell.strip(), "descriptive"
             continue
-        if (
-            fence
-            or not st
-            or st.startswith("#")
-            or st.startswith("|")
-            or set(st) <= set("-|: ")
-        ):
-            if not st:
-                in_list = False
-            out.append((i, "", "skip"))
-            continue
-        s = re.sub(r"`[^`]*`", " " + CODE + " ", raw)
-        s = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", s)
-        s = re.sub(r"<https?://[^>]*>|https?://\S+", " " + CODE + " ", s)
-        if re.match(r"^\s*(\d+\.|[-*+])\s", raw):
-            in_list = True
-        elif not raw.startswith((" ", "\t")):
-            in_list = False
-        kind = "procedural" if in_list else "descriptive"
-        s = re.sub(r"^\s*(\d+\.|[-*+])\s+", "", s)
-        s = re.sub(r"[*_]{1,2}", "", s)
-        out.append((i, s, kind))
-    return out
+        if item:
+            kind = "procedural"
+            line = line[item.end() :]
+        if not pending:
+            start = i
+        pending.append(line)
+    if pending:
+        yield start, " ".join(pending), kind
 
 
-def sentences(s):
-    """Rule 8.4: a colon ends a sentence in a vertical list."""
-    return [x.strip() for x in re.split(r"(?<=[.!?:])\s+", s) if x and x.strip()]
+def mask_protected(text, terms):
+    text = PROTECTED.sub(" " + CODE + " ", text)
+    text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    for term in sorted(terms, key=len, reverse=True):
+        text = re.sub(r"(?<!\w)" + re.escape(term) + r"(?!\w)", CODE, text)
+    return text
 
 
-def count_words(s):
-    """Rules 8.5 thru 8.7: a parenthetical, an identifier and a hyphenated word each count as one."""
-    s = re.sub(r"\([^)]*\)", " " + CODE + " ", s)
-    return len(re.findall(r"[A-Za-z0-9][A-Za-z0-9_./@-]*", s))
+def sentence_groups(text):
+    """Check balanced parentheses separately, including nested groups (rule 8.5)."""
+    groups = []
+    while True:
+        inner = re.search(r"\(([^()]*)\)", text)
+        if not inner:
+            break
+        groups.append(inner.group(1))
+        text = text[: inner.start()] + " " + CODE + " " + text[inner.end() :]
+    return [text, *groups]
 
 
-def check(path, descriptive_default=False):
-    text = pathlib.Path(path).read_text(encoding="utf-8")
-    found, para = [], 0
+def word_count(text, units):
+    text = units.sub(CODE, text)
+    return len(re.findall(r"\w+(?:[-./@]\w+)*", text))
 
-    def add(ln, rule, msg, ctx):
-        found.append((ln, rule, msg, ctx.strip()[:88]))
 
-    for ln, line, kind in parse(text):
-        if not line.strip():
-            para = 0
-            continue
-        low = line.lower()
+def unit_pattern(extra_units):
+    alternatives = "|".join(
+        re.escape(u) for u in sorted((*UNITS, *extra_units), key=len, reverse=True)
+    )
+    return re.compile(r"(?<!\w)[+-]?\d+(?:[.,]\d+)*\s*(?:" + alternatives + r")(?!\w)")
+
+
+def check(text, mode, terms, units):
+    for line, block, kind in blocks(text):
+        prose = mask_protected(block, terms)
+        low = prose.lower()
         masked = low
-        for ph in EXEMPT:
-            masked = masked.replace(ph, " " + EXEMPTED + " ")
-
-        if ";" in line:
-            add(ln, "8.1", "semicolon", line)
-        for m in re.finditer(r"\b[A-Za-z]+'(?:s|t|re|ve|ll|d)\b", line):
-            g = m.group(0)
-            if g.lower().endswith("'s"):
-                add(ln, "GR-8", "possessive " + repr(g), line)
-            else:
-                add(ln, "4.2", "contraction " + repr(g), line)
-        for k, v in LATIN.items():
-            if k in low:
-                add(ln, "GR-6", repr(k) + " -> " + v, line)
-        for k, v in PHRASAL.items():
-            if re.search(r"\b" + k + r"\b", masked):
-                add(ln, "9.3", "phrasal " + repr(k) + " -> " + v, line)
-        for k, v in BRITISH.items():
-            if k in low:
-                add(ln, "1.14", repr(k) + " -> " + v, line)
-        for w in sorted(set(re.findall(r"[a-z]+", masked))):
-            if w in NOT_APPROVED:
-                add(ln, "1.1", repr(w) + " -> " + NOT_APPROVED[w], line)
-        for m in re.finditer(r"\b(?:is|are|was|were|be|been)\s+([a-z]+ing)\b", masked):
-            add(ln, "3.5", "-ing as a verb " + repr(m.group(1)), line)
-
-        if kind == "procedural":
-            para = 0  # rule 6.6 governs a paragraph, and a vertical list is not a paragraph
-        for sent in sentences(line):
-            n = count_words(sent)
-            is_proc = (kind == "procedural") and not descriptive_default
-            lim = PROCEDURAL_LIMIT if is_proc else DESCRIPTIVE_LIMIT
-            if n > lim:
-                add(
-                    ln,
-                    "5.1" if is_proc else "6.3",
-                    str(n) + " words > " + str(lim),
-                    sent,
+        for phrase in EXEMPT:
+            masked = masked.replace(phrase, EXEMPTED)
+        if ";" in prose:
+            yield line, "8.1", "semicolon"
+        # GR-8 permits possessives. Only flag unambiguous contractions here.
+        for match in re.finditer(
+            r"\b(?:\w+['’](?:t|re|ve|ll|d|m)|(?:it|that|there|he|she|what|who)['’]s)\b",
+            low,
+        ):
+            yield line, "4.2", f"contraction {match.group()!r}"
+        for phrase, alternative in LATIN.items():
+            if phrase in low:
+                yield line, "GR-6", f"{phrase!r}: consider {alternative!r}"
+        for phrase, alternative in PHRASAL.items():
+            if re.search(r"\b" + phrase + r"\b", masked):
+                yield (
+                    line,
+                    "9.3",
+                    f"{phrase!r}: consider {alternative!r} if the meaning matches",
                 )
-            para += 1
-        if para > PARAGRAPH_LIMIT:
-            add(
-                ln,
-                "6.6",
-                "paragraph has " + str(para) + " sentences > " + str(PARAGRAPH_LIMIT),
+        # Literal movement through an object is valid (Part 1, rule 9.3).
+        if re.search(
+            r"\bgo through (?:the |these |your )?(?:documents?|manuals?|notes|reports?)\b",
+            masked,
+        ):
+            yield (
                 line,
+                "9.3",
+                "If 'go through' means to read or examine the text, use that verb.",
             )
-            para = 0
-    return found
-
-
-def main(argv):
-    args = [a for a in argv[1:] if not a.startswith("--")]
-    flags = set(a for a in argv[1:] if a.startswith("--"))
-    if not args:
-        print(__doc__)
-        return 2
-    total = 0
-    for p in args:
-        f = check(p, descriptive_default="--descriptive" in flags)
-        total += len(f)
-        head = p + ": " + str(len(f)) + " finding(s)"
-        print("\n" + head + "\n" + "-" * len(head))
-        if f:
-            print("  by rule:", dict(Counter(r for _, r, _, _ in f).most_common()))
-        if "--quiet" not in flags:
-            for ln, rule, msg, ctx in f:
-                print(
-                    "  "
-                    + p
-                    + ":"
-                    + str(ln)
-                    + "  ["
-                    + rule
-                    + "] "
-                    + msg
-                    + "\n      "
-                    + ctx
+        for spelling, alternative in BRITISH.items():
+            if re.search(r"\b" + spelling + r"\b", low):
+                yield line, "1.14", f"{spelling!r}: {alternative!r}"
+        for word in sorted(set(re.findall(r"[a-z]+", masked))):
+            if word in MODALS:
+                yield line, "1.1", f"Review {word!r} in context ({MODALS[word]})"
+            elif word in NOT_APPROVED:
+                yield (
+                    line,
+                    "1.1",
+                    f"{word!r}: consider {NOT_APPROVED[word]} if the meaning matches",
                 )
-    print("\nTOTAL: " + str(total))
-    return 1 if total else 0
+        for match in re.finditer(
+            r"\b(?:is|are|was|were|be|been)\s+([a-z]+ing)\b", masked
+        ):
+            yield line, "3.5", f"review verb form {match.group(1)!r}"
+
+        procedural = (kind if mode == "auto" else mode) == "procedural"
+        limit = PROCEDURAL_LIMIT if procedural else DESCRIPTIVE_LIMIT
+        for index, group in enumerate(sentence_groups(prose)):
+            for abbreviation in LATIN:
+                group = re.sub(
+                    re.escape(abbreviation), CODE, group, flags=re.IGNORECASE
+                )
+            sentences = [s for s in re.split(r"(?<=[.!?])\s+", group.strip()) if s]
+            if (
+                index == 0
+                and kind == "descriptive"
+                and len(sentences) > PARAGRAPH_LIMIT
+            ):
+                yield (
+                    line,
+                    "6.6",
+                    f"{len(sentences)} sentences in paragraph (limit {PARAGRAPH_LIMIT})",
+                )
+            for sentence in sentences:
+                count = word_count(sentence, units)
+                if count > limit:
+                    yield (
+                        line,
+                        "5.1" if procedural else "6.3",
+                        f"{count} words (limit {limit}): {sentence[:88]}",
+                    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    modes = parser.add_mutually_exclusive_group()
+    for name in ("procedural", "descriptive"):
+        modes.add_argument("--" + name, action="store_const", const=name, dest="mode")
+    parser.set_defaults(mode="auto")
+    parser.add_argument(
+        "--term",
+        action="append",
+        default=[],
+        help="proper name or exact label counted as one word (repeatable)",
+    )
+    parser.add_argument(
+        "--unit",
+        action="append",
+        default=[],
+        help="additional unit of measurement (repeatable)",
+    )
+    parser.add_argument("--quiet", action="store_true", help="print counts only")
+    parser.add_argument("files", nargs="+", help="UTF-8 paths, or - for stdin")
+    args = parser.parse_args()
+    units = unit_pattern(args.unit)
+    total = 0
+    for path in args.files:
+        try:
+            text = (
+                sys.stdin.read()
+                if path == "-"
+                else pathlib.Path(path).read_text(encoding="utf-8")
+            )
+        except (OSError, UnicodeError) as error:
+            parser.exit(2, f"{error}\n")
+        findings = list(check(text, args.mode, args.term, units))
+        print(f"{path}: {len(findings)} finding(s)")
+        if findings:
+            print(
+                "  by rule:",
+                dict(Counter(rule for _, rule, _ in findings).most_common()),
+            )
+        if not args.quiet:
+            for line, rule, message in findings:
+                print(f"{path}:{line}  [{rule}] {message}")
+        total += len(findings)
+    print(f"TOTAL: {total}")
+    return int(bool(total))
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    sys.exit(main())

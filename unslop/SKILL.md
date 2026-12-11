@@ -1,66 +1,56 @@
 ---
 name: unslop
-description: Remove AI writing patterns from prose that a person reads. Use when you write or edit documentation, READMEs, code comments, commit messages, pull-request text, release notes, or replies.
+description: Review or edit human-facing prose when the writer asks to remove filler, formulaic language, or an artificial tone. Use for requests such as “unslop this release note” or “make this announcement sound more natural.”
 ---
 
 # Unslop
 
-Edit text to remove AI patterns.
+## Editing workflow
 
-## Process
+1. Identify the reader, tone, and task. A newcomer following instructions may need context an expert checking a fact can skip.
+2. Compare the revision with the source using the requirements below.
+3. For a review, quote the passage, explain the difficulty, and suggest an edit. For a rewrite, return the revised prose. Keep effective wording. Identify what the reader could miss, misunderstand, or struggle to connect to the preceding point. Avoid guessing who wrote the passage.
 
-1. Scan for the patterns below.
-2. Rewrite. Preserve meaning, match intended tone.
+## Requirements
 
-## Patterns to detect and fix
+- **Preserve claims.** Keep facts, conditions, negation, and commitments. “May reduce retries” must retain that uncertainty. Only add an actor, cause, date, or number the source establishes. For attributed claims, name the source if the draft identifies it. Flag unclear attributions for the author.
+- **Preserve verbatim material.** Keep quotations, commands, identifiers, product labels, and link destinations intact unless the user asks to edit them.
+- **Apply house punctuation.** Berlin Bytes excludes em dashes (U+2014) from editable house copy. Preserve them in verbatim material. An explicit user request or audience style guide takes precedence.
 
-Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.
+## Editorial judgment
 
-### Content
+- **Make the action easy to find.** Bring actor and action together. Keep conditions visible and headings informative.
+- **Say what happens.** Replace “SQL close at hand” with “`.toSQL()` returns the query string” if the documentation supports it. Use familiar words. Keep the same term when a synonym could suggest a different thing. Explain necessary terms such as “vector index” on first use when readers need it.
+- **Cut filler and keep the writer's voice.** Reread without the opening, closing, or trailing phrase. What fact, instruction, or tone would the reader lose? Keep a sincere thank-you or a connection a newcomer would otherwise miss.
+- **Use formatting where it helps.** House style favors sentence case, straight quotation marks, and restrained emphasis. Keep a useful label or meaningful emoji.
 
-3. **Superficial -ing phrases.** "highlighting...", "ensuring...", "reflecting...", "showcasing...", "fostering...". Delete or expand with real sources.
-4. **Vague attributions.** "Experts believe", "Industry reports suggest", "Some critics argue". Name the source or delete.
+## Optional checker
 
-### Language
+From the skill folder, run `python3 -I scripts/check-unslop.py draft.md`. To compare a rewrite, run `python3 -I scripts/check-unslop.py --original draft.md revision.md`. Use `-` for standard input. Without Python, review manually.
 
-7. **AI vocabulary.** Additionally, crucial, delve, enduring, enhance, fostering, garner, interplay, intricate, landscape (abstract), pivotal, showcase, tapestry (abstract), testament, underscore, vibrant. Replace with plain words.
-8. **Fancy ways to say "is".** "serves as", "stands as", "boasts", "features". Just say "is" or "has".
-9. **"Not just X, but Y."** State the point directly instead.
-10. **Rule of three.** Forcing ideas into groups of three. Use the natural number.
-11. **Synonym cycling.** Protagonist, main character, central figure, hero all in one paragraph. Pick one, repeat it.
-12. **False ranges.** "from X to Y" where X and Y aren't on a meaningful scale. List topics directly.
+| Finding                   | Meaning                                                                                                                    |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Error · `em-dash`         | U+2014 in editable prose.                                                                                                  |
+| Error · `verbatim`        | With an original, a recognized quotation, code span, fenced block, block quote, or link destination is missing or changed. |
+| Review · `repeated-word`  | Adjacent identical words. “Had had” can be correct.                                                                        |
+| Review · `repeated-label` | A leading bold label repeats the opening words of the prose.                                                               |
 
-### Style
+The checker skips frontmatter and recognized literals during prose checks. Compare facts, unmarked names, and intent manually. Exit 0 permits review notes, 1 indicates mechanical errors, and 2 indicates a usage or input error.
 
-13. **Em dash overuse.** Avoid em dashes entirely. Use periods or commas only (no parentheses, no en dashes, no hyphen-as-dash substitutes). If a thought needs separation, end the sentence or use a comma.
-14. **Colon overuse.** Colons are fine before a list or example. Not as mid-sentence connectors. "If you're coming from traditional automation: instead of registering event handlers, you describe conditions" adds nothing with the colon. Rewrite to let the point stand on its own without comparison framing. "Describing when the scheduler should fire works best as plain English." Same meaning, no crutch punctuation.
-15. **Boldface overuse.** Don't bold every proper noun or acronym.
-16. **Inline-header lists.** The tell is a bold label and colon that restates the line: "**Performance:** Performance improved...". Convert those to prose. A bold lead-in that ends in a period, names the item, and is followed by genuinely new detail ("**Schema in TypeScript.** Tables live in one file.") is fine, not a tell.
-17. **Title case headings.** Use sentence case.
-18. **Decorative emojis.** Remove from headings and bullets.
-19. **Curly quotes.** Replace with straight quotes.
+## Evaluating the skill
 
-### Communication artifacts
+Berlin Bytes reader outcomes remain untested. Ask a colleague to paraphrase the message and say what they would do next.
 
-20. **Chatbot phrases.** "I hope this helps!", "Let me know if...", "Of course!", "Certainly!", "Found the smoking gun!" Remove.
-21. **Sycophantic tone.** "Great question! You're absolutely right!" Respond directly.
+To measure the skill's contribution, randomly assign readers the original, an ordinary edit, or an Unslop edit of each passage. Use the same model and brief for both edits and hide the method. Score task completion or comprehension against the author's answer key. Check meaning against the source and record tone preferences separately.
 
-### Filler
+## Sources
 
-23. **Filler phrases.** "In order to" becomes "To". "Due to the fact that" becomes "Because". "It is important to note that" gets deleted.
-24. **Excessive hedging.** "could potentially possibly be argued that it might" becomes "may".
-25. **Generic conclusions.** "The future looks bright." State specific plans or facts.
-
-### Jargon
-
-26. **Abstract metaphor nouns.** Substrate, wedge, vector, locus, vantage, nexus, primitive (as noun), harness (as metaphor), surface (as in "API surface"), bedrock, scaffolding (as metaphor), modality, paradigm, gold-plating, ratchet (as metaphor), evacuate (for moving code), endgame, north star, flywheel. These read as technical but usually have a plainer concrete word. "Substrate" becomes "base". "Wedge in" becomes "add". "Vector" becomes "way" or "method". "Gold-plating" becomes "more than the job needs". "Ratchet" becomes the mechanism's real name or "a limit that only tightens". "Evacuate" becomes "move out". "Endgame" becomes "the last phase". Pick the concrete word.
-
-### Plain speech
-
-27. **Say what it does, not how it feels.** "the database stays close at hand", "SQL you can read", "types that follow your schema" name a feeling. The fix names the mechanism or a number: "`.toSQL()` returns the exact string sent to the database", "a column rename fails the build". Ask what the sentence tells the reader to do or know, then write that. If you can't restate it as a concrete instruction, fact, or number, cut it. One more check: if the sentence could appear unchanged in another project's docs, it says nothing about this one. Cut it.
-28. **Shorten or split dense sentences.** If the reader has to backtrack to parse a sentence, break it in two or drop clauses. One idea per sentence.
-29. **Active voice.** Prefer it. Catch "is/are/was/were + past participle" and name the actor: "queries are validated" becomes "the compiler validates queries", "the file is parsed by the loader" becomes "the loader parses the file". Passive is fine only when the actor is unknown or genuinely doesn't matter.
-30. **Cut adverbs, or use a stronger verb.** "runs quickly" becomes "is fast" or the number. "significantly improves" becomes the measured delta. An adverb propping up a weak verb means the verb is wrong.
-31. **Prefer the plain word.** "utilize" becomes "use", "leverage" becomes "use", "facilitate" becomes "help", "numerous" becomes "many", "in the event that" becomes "if". The fancier synonym is rarely clearer.
-32. **Mannered prose.** Metaphor or flourish where a literal phrase exists: aphorisms ("wire it or delete it"), rhetorical fragments for effect, personified code ("the plan holds it"), figurative verbs ("rides along", "stands on"), stock framing phrases. "A dial worth turning" becomes "a parameter worth varying". Say what you mean. Rule 26 covers the metaphor nouns.
-33. **Over-compression.** Dropped articles, verbless fragments, symbol-speak, and abbreviations that make the reader decode instead of read. "Parser rejects bad date → exit 2, no write" becomes "The parser rejects a bad date, exits with code 2, and writes nothing." Write whole sentences with their articles and verbs, and spell out arrows and abbreviations.
+- Free summary of the four reader goals in ISO 24495-1:2023. Readers get relevant information they can find, understand, and use. [International Plain Language Federation, Part 1 overview](https://www.iplfederation.org/advancing-standards)
+- Guidance on adapting technical detail to the reader’s task and experience. [Software Engineering at Google, “Documentation”](https://abseil.io/resources/swe-book/html/ch10.html)
+- Guidance on qualifying claims and communicating uncertainty. [UK Government Analysis Function](https://analysisfunction.civilservice.gov.uk/policy-store/communicating-quality-uncertainty-and-change/)
+- A usability study in which technical readers completed tasks faster after changes to both wording and organization. [Nielsen Norman Group, Sun Microsystems study](https://www.nngroup.com/articles/applying-writing-guidelines-web-pages/)
+- Guidance on using familiar language and explaining necessary specialist terms. [GOV.UK, “Use clear language”](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-language/)
+- Editorial guidance on consistent terminology and concise, friendly wording. [Microsoft Writing Style Guide](https://learn.microsoft.com/en-us/style-guide/word-choice/use-simple-words-concise-sentences)
+- Passage-level research linking subjective judgments of “slop” to coherence and relevance. [Shaib et al., “Measuring AI Slop in Text”](https://arxiv.org/abs/2509.19163)
+- Evidence of vocabulary shifts across biomedical abstracts. Its findings apply at the corpus level. [Kobak et al., LLM-assisted writing study](https://arxiv.org/html/2406.07016v3)
+- A method for testing comprehension by asking readers to explain a message and their next action. [Digital.gov, paraphrase testing](https://digital.gov/guides/plain-language/test/paraphrase-testing)

@@ -1,162 +1,36 @@
 ---
 name: simplified-technical-english
-description: Rewrite or review text in ASD-STE100 Simplified Technical English (STE). STE is controlled English that removes ambiguity for agents, translators, and non-native readers. Covers prompts, system messages, tool and parameter descriptions, agent instructions, log and error messages, code comments, docstrings, READMEs, and AGENTS.md. Use this skill even if the user only says "simplify this" or "make it unambiguous". This skill does not simplify code, logic, or an algorithm - it changes text only.
+description: Review or rewrite technical text using ASD-STE100 Simplified Technical English (STE) when the user requests controlled English or the project requires it. Applies to instructions, procedures, descriptions, and software documentation.
 ---
 
 # Simplified Technical English
 
-ASD-STE100 Simplified Technical English (STE) is a controlled natural language and an international standard for technical documentation. STE has two parts:
+Use Issue 9 to write instructions and descriptions.
 
-- Part 1 gives 53 writing rules in nine sections.
-- Part 2 gives a dictionary of 875 approved words and 1274 words that are not approved.
+## Review or rewrite
 
-The function of STE is to remove ambiguity before a reader, a translation engine, or a different agent gets the text. This skill text obeys the mechanical rules that `scripts/check-ste.py` tests. This skill text also uses the deviations. Refer to [Deviations](#deviations).
+1. Identify what the reader must do or know. Preserve facts, conditions, uncertainty, permissions, recommendations, and requirements. Keep identifiers, commands, labels, and quoted output exact. Use the source text or schema for values, units, defaults, and limits.
+2. In a procedure, use commands. Write one action per sentence unless actions occur together. Put a prerequisite before its action. Use at most 20 words per sentence. In a safety instruction, give the command or condition and then the risk.
+3. In a description, use at most 25 words per sentence and six sentences per paragraph. Keep one topic per paragraph. Use active voice when the actor is known. Classify each passage by its purpose, including prose inside lists and tables.
+4. Choose dictionary words with the correct meaning and part of speech. Use the same term for the same item. Use an applicable technical noun or verb when needed. For a new term, consult the project's glossary if available. Return proposed terms to the writer unless asked to update that glossary.
+5. Check the result against the original. For conditional “should,” “if” can preserve the condition. For advice, retain the recommendation. Use “must” only for an actual requirement. If a replacement changes the meaning, recast the sentence.
 
-## Load the guidance
+For a **review**, return findings and suggested corrections. Leave the original intact. For a **rewrite**, give the revised text first. Identify deliberate deviations when applicable. When asked for a comparison, give the rule, original, revision, and reason.
 
-The workflow below carries a routine rewrite. Do not load a reference file that the task does not
-need. Read a reference file only in the condition that its row gives.
+## Check the result
 
-| Read                                                        | Only when                                                                                                                |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| [word-choice.md](references/word-choice.md)                 | You must replace a word that is not approved, you need the project verb glossary, or you must add a technical noun       |
-| [software-adaptation.md](references/software-adaptation.md) | The text is a prompt, a tool description, a log or error message, a code comment, a README, or an AGENTS.md file         |
-| [writing-rules.md](references/writing-rules.md)             | You must give a rule number in a comparison table, you write a safety instruction, or a sentence has no clear correction |
+With Python 3 available, run `python3 -I scripts/check-ste.py --procedural FILE` from this skill folder for instructions. Use `--descriptive` for descriptions. Both options accept `-` for standard input. For mixed text, check each passage in its mode when the distinction affects the result. The default estimates the mode from Markdown list structure. Use `--term "Berlin Bytes"` to count a known proper name as one word.
 
-Steps 3 thru 7 restate the mechanical rules on purpose, so that a routine rewrite needs no reference
-file. Do not delete those steps to remove the duplication. The duplication is what makes the
-reference files conditional.
+Check meaning, dictionary usage, proper names, and technical terms by reading the text. In a host without Python, perform the review manually. State whether you ran the mechanical check. Full conformance requires review against the standard.
 
-Run `scripts/check-ste.py` on the result. The checker tests the mechanical rules, thus you do not
-need [writing-rules.md](references/writing-rules.md) for a word count or a banned construction.
+## When to open a reference
 
-## Workflow
+Use the workflow above for routine edits. Open the relevant section when a decision needs more detail.
 
-### 1. Identify the text type
-
-STE has different rules for the two text types. The type controls the sentence length and the permitted verb forms.
-
-| Text type   | Function                           | Verb form            | Maximum words in a sentence |
-| ----------- | ---------------------------------- | -------------------- | --------------------------- |
-| Procedural  | Tells the reader to do an action   | Imperative (command) | 20                          |
-| Descriptive | Gives information, not instruction | Not imperative       | 25                          |
-
-One text can contain the two types. Examine each sentence with the rules for its own type. A safety instruction is procedural. A note is descriptive, and a note must not give an instruction.
-
-### 2. Identify the deviation profile
-
-Some content cannot obey STE. Identify this content first and keep it unchanged:
-
-- Code, identifiers, file paths, commands, and command output
-- Quoted text, labels, and error strings that a system emits
-- Names of persons, products, organizations, and standards
-- Markdown structure, links, and tables
-
-Record each deliberate deviation. Give the deviations with the result.
-
-### 3. Correct the words
-
-1. Use only approved dictionary words, technical nouns, or technical verbs.
-
-2. Use each approved word only with the part of speech and the meaning that the dictionary gives. A small number of words have two parts of speech.
-
-3. Replace each word that is not approved. Refer to the frequent-error list in [references/word-choice.md](references/word-choice.md).
-
-4. Use the same technical noun for the same item each time. Do not use synonyms.
-
-5. Write multi-word nouns with a maximum of three words.
-
-6. Use American English spelling.
-
-### 4. Correct the verbs
-
-1. Use only these verb forms:
-
-    - The infinitive form
-    - The imperative form
-    - The simple present tense
-    - The simple past tense
-    - The simple future tense
-    - The past participle form, as an adjective
-
-2. Do not use auxiliary verbs to make complex verb constructions.
-
-3. Use the "-ing" form only as a technical noun or as a modifier in a technical noun.
-
-4. Use the active voice. In descriptive writing, use the passive voice only when the agent is unknown.
-
-5. Give the action with a verb, not with a noun.
-
-### 5. Correct the sentences and the paragraphs
-
-1. Write short sentences. Obey the word limit for the text type.
-
-2. Do not omit words and do not use contractions.
-
-3. Put complex content in a vertical list.
-
-4. Use connecting words, for example "and", "but", "then", and "thus".
-
-5. Put an article or a demonstrative adjective before a noun when it is applicable.
-
-6. Write one instruction in each sentence, unless two actions occur at the same time.
-
-7. Give descriptive information gradually. Keep one topic in each paragraph and a maximum of six sentences in each paragraph.
-
-### 6. Correct the safety instructions
-
-Write a warning when a person can get an injury. Write a caution when damage can occur. Start with the command or the condition. Then give the risk.
-
-### 7. Correct the punctuation
-
-Do not use the semicolon. Use hyphens to connect words that are directly related. Count the words with the rules in section 8 of [references/writing-rules.md](references/writing-rules.md).
-
-### 8. Examine the result
-
-Make sure that:
-
-- Each word in the text is an approved word, a technical noun, a technical verb, or a recorded deviation.
-- Each sentence obeys its word limit.
-- Each instruction is in the imperative form.
-- The meaning of the new text is the same as the meaning of the old text.
-
-If a word-for-word replacement changes the meaning, write the sentence again with a different construction. Rule 9.1 lets you use this method.
-
-## Output format
-
-Give the new text first. Do not add an explanation of an unchanged part.
-
-Then give the deviation list, but only when the new text keeps content that does not obey STE. Give one line for each deviation. If the new text keeps no such content, give no list.
-
-When the user asks for a comparison, give a table with one row for each change:
-
-| Rule | Before | After | Cause |
-| ---- | ------ | ----- | ----- |
-
-Give the rule number from ASD-STE100 Issue 9 in the first column. Refer to [references/writing-rules.md](references/writing-rules.md) for the numbers.
-
-When the meaning and a rule are in conflict, keep the meaning. Then tell the user which rule the text does not obey, and why.
-
-## Deviations
-
-STE was written for aerospace maintenance documentation. Software content is different. These deviations are permitted, and this skill text uses them:
-
-1. **Technical nouns from software.** Category 19 of rule 1.5 approves computer science terms and information technology terms. Identifiers, file names, and API names are technical nouns.
-
-2. **Markdown structure.** Headings, lists, tables, code fences, and links are format elements. STE does not give rules for text formatting. But rule 8.4 and rule 8.6 still control the word count: count each list item as a different sentence, and count a heading as one word.
-
-3. **Code and quoted text.** Do not translate code, commands, or emitted strings into STE.
-
-4. **The dictionary does not have a word for each software item.** Sometimes no approved word gives the meaning. Then select the shortest clear technical noun or technical verb. Use the same term each time. Record the term in the project glossary in [references/word-choice.md](references/word-choice.md).
-
-5. **The frontmatter `description` field.** Rule 1.1 and rule 1.11 do not control this field. An agent selects a skill from this field alone. Thus the field must contain the words that a user writes, and the field must contain synonyms. Apply only rule 8.1, rule 5.1, and rule 4.3 to this field.
-
-6. **Calibration words.** STE has "must" and "can" only. A technical text also needs a recommendation that is not a requirement. Use "prefer", "usually", and "it is better to" for a recommendation. Do not replace a recommendation with a prohibition.
-
-7. **Cause clauses.** An instruction that gives its cause is more reliable than a bare command. Keep the cause. Put the cause in a second sentence when one sentence is more than the limit of rule 5.1. Use "because", "thus", and "as a result".
-
-Do not use a deviation to keep a word that an approved word can replace.
+- **Rule or exception.** Open [writing rules](references/writing-rules.md) when you need to explain an edit by rule number, choose the form of a safety instruction, or resolve a word-count exception.
+- **Meaning or terminology.** Look up the source word in [word choice](references/word-choice.md) when it has several senses, a checker suggestion might change the meaning, or you need to decide whether to keep a technical term.
+- **Software-specific decision.** Open [software adaptation](references/software-adaptation.md) when the artifact affects the edit. For example, an error message gives information and its remedy gives instructions. Look up the artifact type for examples of what to rewrite and what to preserve.
 
 ## Source
 
-ASD-STE100 Simplified Technical English, Issue 9, 2025-01-15. The ASD Simplified Technical English Maintenance Group (STEMG) controls the standard. You can get the specification at no cost from <https://www.asd-ste100.org/>. The references in this skill restate the rules. They are not a copy of the specification, and they do not replace it.
+The primary reference is [ASD-STE100, Issue 9, 15 January 2025](https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf). Cite Part 1 by rule or general recommendation number and Part 2 by headword and part of speech. Identify project-specific guidance as a local adaptation.
