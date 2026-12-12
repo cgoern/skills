@@ -7,6 +7,7 @@ A small collection of focused, evidence-driven skills for coding agents. Each sk
 | Skill                                                           | Use it for                                                                                                                                                 | Emphasis                                                                                                                                                                                                               |
 | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`conventional-commit`](conventional-commit/)                   | Commit messages, pull-request titles, merge or squash messages, and release notes                                                                          | Conventional Commits 1.0.0 compliance. Type and scope selection. Breaking-change markers and footers. The effect on the semantic version.                                                                              |
+| [`prevent-abbreviations`](prevent-abbreviations/)               | Naming identifiers, files, and folders in any language, and reviewing code for abbreviations                                                               | Full words instead of short forms. Three tiers: always allowed, allowed in a defined scope, and never allowed. A checker for files or a diff.                                                                          |
 | [`simplified-technical-english`](simplified-technical-english/) | New text or a revision: prompts, tool descriptions, agent instructions, log and error messages, code comments, READMEs, AGENTS.md, and other documentation | The ASD-STE100 Issue 9 writing rules and the approved-word dictionary. The difference between procedural text and descriptive text. How to remove ambiguity for agents, translation pipelines, and non-native readers. |
 | [`unslop`](unslop/)                                             | Editing any writing to remove common AI patterns                                                                                                           | Plain words, concrete claims, active voice, and natural phrasing. Preserve meaning and match the intended tone.                                                                                                        |
 | [`vertical-slice-architecture`](vertical-slice-architecture/)   | Design, review, and incremental refactor work on systems around end-to-end capabilities                                                                    | Clear ownership and dependency direction. Narrow feature boundaries. Coordination between slices. Disciplined shared code.                                                                                             |
@@ -23,6 +24,7 @@ To install only one skill, select it by name:
 
 ```sh
 npx skills add https://github.com/cgoern/skills --skill conventional-commit
+npx skills add https://github.com/cgoern/skills --skill prevent-abbreviations
 npx skills add https://github.com/cgoern/skills --skill simplified-technical-english
 npx skills add https://github.com/cgoern/skills --skill unslop
 npx skills add https://github.com/cgoern/skills --skill vertical-slice-architecture
@@ -41,6 +43,8 @@ Use conventional-commit to write the message for the staged changes and the matc
 
 Use simplified-technical-english to rewrite this tool description, and show me which rule each change fixes.
 
+Use prevent-abbreviations to check the names in my staged changes, and rename the ones that fail.
+
 Use unslop to edit this draft for AI patterns while preserving its meaning and tone.
 ```
 
@@ -49,6 +53,7 @@ Each skill adapts to the host project:
 - `conventional-commit` obeys the Conventional Commits 1.0.0 specification. The skill also keeps each type and each scope that the host project uses in addition to the specification.
 - `vertical-slice-architecture` does not depend on a technology. The skill keeps the conventions of the host project while it groups the code around cohesive capabilities. The skill uses the boundary tools of the host project, or a repeatable search, to check the dependencies between slices.
 - `simplified-technical-english` restates ASD-STE100 Issue 9. The skill also records a deviation profile for code, identifiers, emitted strings, and markdown structure. The bundled word lists are a working subset, not the full dictionary.
+- `prevent-abbreviations` does not depend on a technology. The checker reads text, not syntax. Give project exceptions to the checker with `--allow`.
 - `unslop` removes common AI writing patterns while preserving the intended meaning and tone. An agent can load it when it writes or edits prose that a person reads.
 
 ## Repository structure
@@ -89,6 +94,13 @@ Replace each `<PLACEHOLDER>`. Delete a bullet that has no local fact.
 ```markdown
 - Use `simplified-technical-english` when you write or change the text in `<DOCS_PATH>/`, `README.md`, or `<MESSAGE_GLOB>`. Use this skill also for the documentation comments and the docstrings in `<SOURCE_PATH>/`.
 - Do not rewrite `<GENERATED_PATH>`, or the strings in `<FIXTURE_PATH>/`. The tests compare these strings exactly.
+```
+
+### prevent-abbreviations
+
+```markdown
+- Use `prevent-abbreviations` when you add or rename a name in `<SOURCE_PATH>/`. Before a commit, run `git diff -U0 HEAD | python3 -I <SKILL_PATH>/scripts/check-abbreviations.py --diff - --allow <WORD>`.
+- Do not rename the public names in `<PUBLIC_API_PATH>/` without a migration.
 ```
 
 ### unslop
