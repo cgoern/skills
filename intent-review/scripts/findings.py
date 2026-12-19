@@ -324,7 +324,9 @@ def duplicate_groups(findings):
     for first in range(len(findings)):
         for second in range(first + 1, len(findings)):
             if any(
-                locations_overlap(a, b) for a in parsed[first] for b in parsed[second]
+                locations_overlap(first_location, second_location)
+                for first_location in parsed[first]
+                for second_location in parsed[second]
             ):
                 parents[root(second)] = root(first)
     groups = {}
@@ -629,15 +631,18 @@ def render(document):
         counts = []
         for column in columns:
             selected = [
-                f
-                for f in findings
-                if states[f["id"]]["level"] == level
-                and states[f["id"]]["verdict"] == column
+                finding
+                for finding in findings
+                if states[finding["id"]]["level"] == level
+                and states[finding["id"]]["verdict"] == column
             ]
             by_severity = [
-                f"{sum(1 for f in selected if states[f['id']]['severity'] == severity)} {severity}"
+                f"{sum(1 for finding in selected if states[finding['id']]['severity'] == severity)} {severity}"
                 for severity in SEVERITIES
-                if any(states[f["id"]]["severity"] == severity for f in selected)
+                if any(
+                    states[finding["id"]]["severity"] == severity
+                    for finding in selected
+                )
             ]
             counts.append(
                 f"{len(selected)}"
@@ -647,10 +652,10 @@ def render(document):
     lines.append("")
     for level in LEVELS:
         selected = [
-            f
-            for f in findings
-            if states[f["id"]]["level"] == level
-            and states[f["id"]]["verdict"] in ("confirmed", "not verified")
+            finding
+            for finding in findings
+            if states[finding["id"]]["level"] == level
+            and states[finding["id"]]["verdict"] in ("confirmed", "not verified")
         ]
         if not selected:
             continue
@@ -658,12 +663,16 @@ def render(document):
         lines.append("")
         for finding in selected:
             render_finding(lines, finding)
-    owner = [f for f in findings if states[f["id"]]["verdict"] == "uncertain"]
+    owner = [
+        finding
+        for finding in findings
+        if states[finding["id"]]["verdict"] == "uncertain"
+    ]
     decisions = [
-        f
-        for f in findings
-        if states[f["id"]]["verdict"] == "confirmed"
-        and states[f["id"]]["fix_at"] == "owner-decision"
+        finding
+        for finding in findings
+        if states[finding["id"]]["verdict"] == "confirmed"
+        and states[finding["id"]]["fix_at"] == "owner-decision"
     ]
     if owner or decisions:
         lines.append("## Questions for the owner")
@@ -689,7 +698,11 @@ def render(document):
         lines.append("")
         for finding in owner:
             render_finding(lines, finding)
-    refuted = [f for f in findings if states[f["id"]]["verdict"] == "refuted"]
+    refuted = [
+        finding
+        for finding in findings
+        if states[finding["id"]]["verdict"] == "refuted"
+    ]
     if refuted:
         lines.append("## Refuted findings")
         lines.append("")

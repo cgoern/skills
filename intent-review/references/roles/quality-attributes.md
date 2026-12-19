@@ -8,9 +8,9 @@ You follow each attribute through all levels. Other reviewers examine single dec
 
 Examine the attributes in the order of their rank. Give more time to the higher ranks.
 
-1. **Write the scenarios.** For each attribute, use the scenario and the measure of the brief. If the brief gives none, write one or two probable scenarios: a stimulus, the conditions, the expected response, and a measure. Mark your scenarios as your own.
+1. **Write the scenarios.** For each attribute, use the scenario and the measure of the brief. If the brief gives none, write one or two probable scenarios. Give the stimulus, the conditions, the expected response, and the measure of each one. Mark your scenarios as your own.
 2. **Find the mechanisms.** For each scenario, find the decisions and the code that must deliver the response. Follow the path from the entry point to the storage and back.
-3. **Find the weakest point.** Find the step where the scenario fails first. Find also each step where the result depends on luck, on an operator, or on a correct use by the client.
+3. **Find the weakest point.** Find the step where the scenario fails first. Find also each step where the result depends on luck, on an operator, or on a correct client.
 4. **Examine the conflicts between attributes.** Find the places where a mechanism for a lower-ranked attribute weakens a higher-ranked attribute. Examples are a cache that weakens consistency, and a convenient default that weakens security. The rank in the brief decides which attribute must win.
 5. **Measure when it is safe.** Some scenarios need no external system, for example a test with many items. Run such a scenario in your scratch copy. Give the command and the result.
 

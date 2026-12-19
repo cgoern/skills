@@ -9,7 +9,7 @@ You examine the relation between the goal and the specification. Other reviewers
 1. **List the needs.** From the brief, write the needs of the goal:
    - For each user and each primary task: the capabilities that the project must have, from the start of the task to its result.
    - For each constraint and each ranked quality attribute: what it requires from the project.
-   - The needs that the goal implies but does not state. Examine these areas, and keep only the needs that a user of the goal would reasonably expect:
+   - The needs that the goal implies but does not state. Examine these areas, and keep only the needs that a user of the project can reasonably expect:
      - The life cycle of the product: install, configure, start, observe, make a backup, restore, upgrade, and remove.
      - The life cycle of the data: create, read, change, delete, export, import, keep, and expire.
      - Access: who can do what, and how a person gets and loses permission.
@@ -19,7 +19,7 @@ You examine the relation between the goal and the specification. Other reviewers
    Mark each need as `stated` or `implied`, with the reason for each implied need.
 
 2. **Find the coverage.** For each need, find the specification items that decide or require it. Classify each need as covered, partially covered, or not covered. Use the code only to show whether a need without a specification item exists in practice.
-3. **Find the excess.** For each specification item, and for each large component in the map or in the code, find the need that it serves. An item that serves no need, or that the non-goals exclude, is scope creep. Accept an item that serves a constraint or a probable change that the roadmap names.
+3. **Find the excess.** Take each specification item, and each large component in the map or in the code. Find the need that it serves. An item that serves no need, or that the non-goals exclude, is scope creep. Accept an item that serves a constraint or a probable change that the roadmap names.
 4. **Examine the goal.** Find:
    - Statements of the goal, the constraints, or the attributes that cannot be true together.
    - Conflicting attributes without a rank.

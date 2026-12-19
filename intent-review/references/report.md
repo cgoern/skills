@@ -35,8 +35,8 @@
 
 ## Rules
 
-- Do not change the claims, the evidence, or the verdicts in the rendered part. If you disagree with a verdict, write your note below the finding and mark it as a note of the orchestrator.
+- Do not change the claims, the evidence, or the verdicts in the rendered part. If you disagree with a verdict, write a note below the finding. Mark it as a note of the orchestrator.
 - Use the level and the severity of the verifier. The rendered part shows both values when they differ.
 - In the summary, state facts that the confirmed findings show. Do not add new defects.
-- When the goal coverage reviewer gave a list of needs, add it after the summary as a table: need, stated or implied, covered, partially covered, or not covered.
+- If the goal coverage reviewer gave a list of needs, add it after the summary as a table. Use three columns: the need, its type (stated or implied), and its coverage (covered, partially covered, or not covered).
 - Keep the refuted findings in the report. They show what the review examined, and they prevent the same question in the next review.

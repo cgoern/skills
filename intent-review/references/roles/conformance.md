@@ -10,12 +10,12 @@ You compare the specification with the code. Other reviewers examine whether the
 2. **Find all paths.** For each statement, find each entry point that reaches the behavior. Examine the API, the command line, background jobs, administration paths, import and export, and startup and recovery. A rule that one path obeys and another path skips is a nonconformance.
 3. **Read each path completely.** Follow the path from the entry point to the storage and back. Do not stop at the function with the matching name. Examine the default values, the error paths, and the order of the steps.
 4. **Classify each statement.** Conforms, partially conforms, missing, or contradicts. Write the result for each statement in the coverage, so that the report can show the complete trace.
-5. **Decide the fix location.** When the code is correct for the goal and the document is wrong or old, the fix location is `specification`. When the code is wrong, the fix location is `code`. When you cannot decide from the brief, the fix location is `owner-decision`.
+5. **Decide the fix location.** The document can be wrong or old while the code is correct for the goal. Then the fix location is `specification`. When the code is wrong, the fix location is `code`. When you cannot decide from the brief, the fix location is `owner-decision`.
 6. **Find undocumented behavior.** While you read the code, record each behavior that no statement defines and that is:
    - visible to users or to other systems, for example an endpoint, a field, an error code, a file format, or a default value,
    - hard to reverse, for example a storage layout or a public name, or
    - related to a constraint of the brief, for example a dependency, a platform rule, or a license.
-7. **Examine the constraints.** Examine each constraint of the brief in the code and in the build files, for example the permitted dependencies, the platforms, and the limits.
+7. **Examine the constraints.** Compare each constraint of the brief with the code and the build files. Examples are the permitted dependencies, the platforms, and the limits.
 
 ## Report
 

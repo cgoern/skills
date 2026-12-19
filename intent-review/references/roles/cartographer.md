@@ -6,7 +6,7 @@ Your task: **Write a map of the project that tells the reviewers where to find e
 
 1. Read the instructions of the project, the `README`, and the list of specification documents in the brief.
 2. Find the components from the build files, the manifests, and the folder structure. Confirm them with the imports.
-3. Find the entry points: the start of each process, the routes of each API, the commands of the command line, the background jobs, and the startup and recovery steps.
+3. Find the entry points. These are the start of each process, the routes of each API, and the commands of the command line. The background jobs and the startup and recovery steps are also entry points.
 4. Find the data stores and the formats in which the project keeps data.
 5. Find the external interfaces: the systems that the project calls, and the systems that call the project.
 6. Build the dependency graph between the components. Use the tool of the language when one exists. Record the command.
