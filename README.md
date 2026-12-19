@@ -7,6 +7,7 @@ A small collection of focused, evidence-driven skills for coding agents. Each sk
 | Skill                                                           | Use it for                                                                                                                                                 | Emphasis                                                                                                                                                                                                               |
 | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`conventional-commit`](conventional-commit/)                   | Commit messages, pull-request titles, merge or squash messages, and release notes                                                                          | Conventional Commits 1.0.0 compliance. Type and scope selection. Breaking-change markers and footers. The effect on the semantic version.                                                                              |
+| [`intent-review`](intent-review/)                               | Architecture, design, and specification reviews, and checks of the code against design records or requirements                                             | Four levels: goal, specification, structure, and code. Independent subagents find the defects, and other subagents try to refute them. Each finding has evidence and the level where the defect starts.                |
 | [`pr-review`](pr-review/)                                       | Reviews of a pull request, a branch, or uncommitted changes                                                                                                | Six review aspects: project rules and bugs, comments, tests, silent failures, type design, and simplification. Subagents are optional. One report, sorted by severity.                                                 |
 | [`prevent-abbreviations`](prevent-abbreviations/)               | Naming identifiers, files, and folders in any language, and reviewing code for abbreviations                                                               | Full words instead of short forms. Three tiers: always allowed, allowed in a defined scope, and never allowed. A checker for files or a diff.                                                                          |
 | [`simplified-technical-english`](simplified-technical-english/) | New text or a revision: prompts, tool descriptions, agent instructions, log and error messages, code comments, READMEs, AGENTS.md, and other documentation | The ASD-STE100 Issue 9 writing rules and the approved-word dictionary. The difference between procedural text and descriptive text. How to remove ambiguity for agents, translation pipelines, and non-native readers. |
@@ -25,6 +26,7 @@ To install only one skill, select it by name:
 
 ```sh
 npx skills add https://github.com/cgoern/skills --skill conventional-commit
+npx skills add https://github.com/cgoern/skills --skill intent-review
 npx skills add https://github.com/cgoern/skills --skill pr-review
 npx skills add https://github.com/cgoern/skills --skill prevent-abbreviations
 npx skills add https://github.com/cgoern/skills --skill simplified-technical-english
@@ -45,6 +47,8 @@ Use conventional-commit to write the message for the staged changes and the matc
 
 Use simplified-technical-english to rewrite this tool description, and show me which rule each change fixes.
 
+Use intent-review to check whether the decision records and the code can achieve the goal of this project.
+
 Use pr-review to review this branch before I open the pull request. Run the tests and errors aspects only.
 
 Use prevent-abbreviations to check the names in my staged changes, and rename the ones that fail.
@@ -57,6 +61,7 @@ Each skill adapts to the host project:
 - `conventional-commit` obeys the Conventional Commits 1.0.0 specification. The skill also keeps each type and each scope that the host project uses in addition to the specification.
 - `vertical-slice-architecture` does not depend on a technology. The skill keeps the conventions of the host project while it groups the code around cohesive capabilities. The skill uses the boundary tools of the host project, or a repeatable search, to check the dependencies between slices.
 - `simplified-technical-english` restates ASD-STE100 Issue 9. The skill also records a deviation profile for code, identifiers, emitted strings, and markdown structure. The bundled word lists are a working subset, not the full dictionary.
+- `intent-review` measures the project against its own goal, constraints, and ranked quality attributes. It does not change the project. It needs an agent that can start subagents, and it can start many of them. Use `pr-review` for one pull request or one diff.
 - `pr-review` uses the instruction files of the host project, for example `AGENTS.md` or `CLAUDE.md`, as the review standard. It starts one subagent for each aspect when the agent can do that. If not, it does the aspects one after another. The skill is adapted from the Anthropic `pr-review-toolkit` plugin, under the Apache License 2.0. The pinned source is in the `Source` section of the skill.
 - `prevent-abbreviations` does not depend on a technology. The checker reads text, not syntax. Give project exceptions to the checker with `--allow`.
 - `unslop` removes common AI writing patterns while preserving the intended meaning and tone. An agent can load it when it writes or edits prose that a person reads.
@@ -99,6 +104,13 @@ Replace each `<PLACEHOLDER>`. Delete a bullet that has no local fact.
 ```markdown
 - Use `simplified-technical-english` when you write or change the text in `<DOCS_PATH>/`, `README.md`, or `<MESSAGE_GLOB>`. Use this skill also for the documentation comments and the docstrings in `<SOURCE_PATH>/`.
 - Do not rewrite `<GENERATED_PATH>`, or the strings in `<FIXTURE_PATH>/`. The tests compare these strings exactly.
+```
+
+### intent-review
+
+```markdown
+- Use `intent-review` before a milestone, or when a decision record in `<DECISIONS_PATH>/` changes the architecture. The goal is in `<GOAL_FILE>`.
+- An accepted decision record wins over `<LOWER_PRECEDENCE_SOURCE>`. Write the output folder to `<REVIEW_OUTPUT_PATH>`.
 ```
 
 ### pr-review
