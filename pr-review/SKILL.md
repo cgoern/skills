@@ -38,6 +38,11 @@ The user can name aspects in the request, for example `tests errors`. The word `
 
 4. **Run the aspects.** Run them one after another, unless the user asks for `parallel`. A sequence gives a complete report for each aspect before the next one starts. Use subagents if your agent can start them. If not, do the aspects yourself.
    - **With subagents.** Start one subagent for each aspect. For `parallel`, start all of them at the same time. Give each subagent the scope from step 1 and the paths of the rule files from step 2. Give it also the path of its reference file. Tell it to read the reference file and to review only the scope. It returns the findings in the output format of the reference file. A review subagent must not change files.
+
+     Obey these rules for each agent product, for example Codex or Claude Code:
+     - Use the default or general-purpose subagent of your agent. Do not use an installed agent or plugin with the name of a reference file, for example `code-reviewer`. Such an agent has its own instructions, and it can require a model that you do not have.
+     - Do not select a model. The subagent uses the model of the current session. Select a different model only if the user or the project rules name it.
+     - If your agent cannot start a subagent, or if the start fails, do that aspect yourself.
    - **Without subagents.** Read the reference file of one aspect, do its review, and write down its findings. Then go to the next aspect. Keep the findings of each aspect separate until step 6.
 
 5. **Check the findings.** Open the file of each finding at the given line. Make sure that the problem is in the code. Remove a finding that you cannot confirm. When two aspects report the same problem, keep one finding with the higher severity, and name the two aspects. Mark a problem that was there before the change as pre-existing. Report it only if the change makes it worse.
@@ -96,6 +101,7 @@ This skill is adapted from the `pr-review-toolkit` plugin in [anthropics/claude-
 The adaptation made these changes:
 
 - It removed the dependencies on one agent: the `Task` tool, the `model`, `color`, and `allowed-tools` fields, `$ARGUMENTS`, and `/agents`.
+- It added the rules for the subagent type and the model, so that the skill operates with each agent.
 - It changed `CLAUDE.md` to the instruction files of the project.
 - It replaced the project-specific rules of the original authors with the rules of the host project. Examples are named logging functions, an error-ID file, and a list of JavaScript style rules.
 - It added the scope order, the check of the findings, and the severity table.
