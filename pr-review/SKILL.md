@@ -40,9 +40,12 @@ The user can name aspects in the request, for example `tests errors`. The word `
    - **With subagents.** Start one subagent for each aspect. For `parallel`, start all of them at the same time. Give each subagent the scope from step 1 and the paths of the rule files from step 2. Give it also the path of its reference file. Tell it to read the reference file and to review only the scope. It returns the findings in the output format of the reference file. A review subagent must not change files.
 
      Obey these rules for each agent product, for example Codex or Claude Code:
-     - Use the default or general-purpose subagent of your agent. Do not use an installed agent or plugin with the name of a reference file, for example `code-reviewer`. Such an agent has its own instructions, and it can require a model that you do not have.
-     - Do not select a model. The subagent uses the model of the current session. Select a different model only if the user or the project rules name it.
-     - If your agent cannot start a subagent, or if the start fails, do that aspect yourself.
+     - Use the general-purpose type of subagent, and set its model and effort with the rules below. Do not use an installed agent or plugin with the name of a reference file, for example `code-reviewer`. Such an agent has its own instructions and can have a fixed model, which conflicts with these rules.
+     - Give each subagent a capable model, one level below the frontier model that orchestrates the review. Select it from the models that your agent offers now, not from memory. If the session does not use a frontier model, use the model of the session.
+     - Set the reasoning effort of each subagent to high.
+     - If the user or the project rules name a model or an effort, use that.
+     - If your agent cannot set the model or the effort, keep its default. Tell the user about it in the report.
+     - If a subagent does not start with the selected model, start it with the model of the session. If that also fails, do the aspect yourself.
    - **Without subagents.** Read the reference file of one aspect, do its review, and write down its findings. Then go to the next aspect. Keep the findings of each aspect separate until step 6.
 
 5. **Check the findings.** Open the file of each finding at the given line. Make sure that the problem is in the code. Remove a finding that you cannot confirm. When two aspects report the same problem, keep one finding with the higher severity, and name the two aspects. Mark a problem that was there before the change as pre-existing. Report it only if the change makes it worse.
