@@ -53,10 +53,11 @@ Thus the review does not report bugs, regressions, edge cases, failure handling,
 
 1. Identify the task: the full project, one area of it, or only one of the three questions.
 2. Read the instructions of the project and obey them. Examples are `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, and the `README`.
-3. Find the sources of the intent. Examples are the statements of the user, the vision, the `README`, and a product brief. The roadmap, requirements, and decision records are also examples. Do not read the issue tracker.
-4. Record the revision: the commit, and whether the working tree has changes that are not committed.
-5. Make the output folder outside the project, unless the user names a folder. [subagents.md](references/subagents.md#output-folder) gives its layout.
-6. Select the reviewers from the [roster](#4-run-the-reviewers). Calculate the number of subagents: the reviewers, their parts, and about one verifier for each two findings. Tell the user the scope, the reviewers, and the number before you start. When the user is present and the review is large, get agreement first.
+3. Find the sources of the intent. Examples are the statements of the user, the vision, the `README`, and a product brief. The roadmap, requirements, and decision records are also examples.
+4. If the project has an issue tracker, ask the user if the review can use its issues. Explain that other people can write issues. Do not read an issue before the user agrees. If the user does not agree or is not available, continue without the issues.
+5. Record the revision: the commit, and whether the working tree has changes that are not committed.
+6. Make the output folder outside the project, unless the user names a folder. [subagents.md](references/subagents.md#output-folder) gives its layout.
+7. Select the reviewers from the [roster](#4-run-the-reviewers). Calculate the number of subagents: the reviewers, their parts, and about one verifier for each two findings. Tell the user the scope, the reviewers, and the number before you start. When the user is present and the review is large, get agreement first.
 
 ### 2. Write the intent brief
 
@@ -65,7 +66,7 @@ The brief is the measure of the full review. Write it from the sources, with [in
 - Write facts from the sources, with a reference to each source. Do not write your opinion of the project, and do not write suspected gaps or excess. A suspicion in the brief steers every subagent to the same place.
 - The stage and the scale are necessary. Without them, no reviewer can decide if something is too early, too late, or too large.
 - If the sources do not state the goal, the scale, or the non-goals, ask the user. Do not invent them. If the user is not available, write your assumption, mark it as an assumption, and repeat it in the report.
-- When the user is present, ask the user to confirm the brief before you start the reviewers. An incorrect brief makes each finding incorrect.
+- When the user is present, ask the user to confirm the brief before you start the reviewers. If the brief uses issues, name each one and its author. An incorrect brief makes each finding incorrect.
 
 ### 3. Make the inventory
 

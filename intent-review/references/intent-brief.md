@@ -6,11 +6,12 @@ The brief states what the product should be. All subagents measure the project a
 
 1. Write facts from the sources. After each statement, give the source in brackets, for example `[README.md#goals]` or `[user, 2026-12-19]`.
 2. Use the statements of people and documents as sources. Do not derive a goal, a user, or a need from the code. If you do, each feature that exists justifies itself.
-3. Keep the words of the sources for goals, constraints, and limits. Do not make a statement stronger or weaker than the source.
-4. Mark each statement that has no source as `[assumption]`. The report repeats each assumption.
-5. When two sources contradict each other, write the two statements and the precedence rule that resolves them. If no rule resolves them, ask the user. If the user is not available, write the two statements, mark the item `[unresolved]`, and continue.
-6. Do not write suspected problems or opinions about the project.
-7. Keep the brief short. One or two pages are sufficient for most projects.
+3. Use issues only if the user agreed to it. Then use an issue only if the user or a maintainer wrote it or accepted it. A label, a milestone, or a comment of a maintainer can show the acceptance. A request from a different person is not the intent of the project. Write the content that you use into the brief, because the subagents do not read the issues.
+4. Keep the words of the sources for goals, constraints, and limits. Do not make a statement stronger or weaker than the source.
+5. Mark each statement that has no source as `[assumption]`. The report repeats each assumption.
+6. When two sources contradict each other, write the two statements and the precedence rule that resolves them. If no rule resolves them, ask the user. If the user is not available, write the two statements, mark the item `[unresolved]`, and continue.
+7. Do not write suspected problems or opinions about the project.
+8. Keep the brief short. One or two pages are sufficient for most projects.
 
 ## Questions for the user
 
@@ -69,9 +70,9 @@ Capabilities that a source puts into a later stage.
 
 ## Sources and precedence
 
-| Document | Type                                               | Status                         |
-| -------- | -------------------------------------------------- | ------------------------------ |
-| <path>   | <vision, roadmap, requirement, or decision record> | <accepted, proposed, replaced> |
+| Document | Type                                                               | Status                         |
+| -------- | ------------------------------------------------------------------ | ------------------------------ |
+| <path>   | <vision, roadmap, requirement, decision record, or accepted issue> | <accepted, proposed, replaced> |
 
 <Which source wins when two sources disagree. For example: the statements of the user win over the README, and the goal wins over a single requirement.>
 
@@ -84,4 +85,5 @@ Capabilities that a source puts into a later stage.
 - Questions: <is the intent clear, is something missing, is something too much>
 - Areas: <all, or the areas in scope>
 - Not in scope: <exclusions and the reason>
+- Issues: <used, because the user agreed, or not used>
 ```

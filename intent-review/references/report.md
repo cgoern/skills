@@ -32,6 +32,7 @@
 - Revision: <commit, changes that are not committed: yes or no>
 - Date: <date>
 - Questions and areas: <from the brief>
+- Issues: <used, or not used>
 - Not in scope: bugs, tests, security, and code quality. <Other exclusions.>
 - Subagents: <number of reviewers by role and part, number of verifiers, inventory yes or no>
 - Mechanical checks: <scripts/findings.py ran, or did not run and the reason>
