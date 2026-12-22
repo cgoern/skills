@@ -4,90 +4,70 @@ The common vocabulary of all subagents, and the file formats that `scripts/findi
 
 ## Contents
 
-- [Levels](#levels)
 - [Kinds](#kinds)
 - [Severity](#severity)
 - [Confidence](#confidence)
-- [Fix location](#fix-location)
+- [Action](#action)
 - [Verdicts](#verdicts)
 - [Review file](#review-file)
 - [Verification file](#verification-file)
 - [Findings file](#findings-file)
 
-## Levels
-
-The level of a finding is the level where the defect starts, not the level where it shows.
-
-| Level           | The defect starts here when                                                                                                    |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `goal`          | The goal is contradictory, or it is not sufficiently clear to select between two options that the project must select between. |
-| `specification` | A decision or a requirement is missing, weak, contradictory, ambiguous, or wrong for the goal.                                 |
-| `structure`     | The specification is sound, but the organization of the code works against it, or makes a probable change expensive.           |
-| `code`          | The specification is sound and clear, but the code does not do what it says.                                                   |
-
-To find the level, ask: "If a person obeys the level above exactly, does the defect still occur?" If yes, the defect starts at the level above. Example: the code obeys a decision record exactly and loses data at a crash. The record does not say what must happen at a crash. Thus the level is `specification`, not `code`.
-
 ## Kinds
 
-| Kind                       | Meaning                                                                                                                                               |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `goal-contradiction`       | Two statements of the goal, the constraints, or the quality attributes cannot be true together.                                                       |
-| `goal-gap`                 | The goal does not give the information that a decision needs, for example the rank of two conflicting attributes.                                     |
-| `missing-decision`         | The goal needs a capability or a rule, and no specification item decides it. Also a hard-to-reverse decision that only the code makes.                |
-| `weak-decision`            | A decision does not solve its problem under the goal, the constraints, or the ranked attributes, or its context is false.                             |
-| `specification-conflict`   | Two specification items give different rules or values for the same thing.                                                                            |
-| `ambiguity`                | A specification item has two reasonable readings that lead to different code.                                                                         |
-| `untestable-requirement`   | A requirement has no observable criterion, or it has a value such as "fast" or "small" without a number.                                              |
-| `scope-creep`              | A specification item or code serves no need of the goal, or the non-goals exclude it.                                                                 |
-| `nonconformance`           | The code does not do what a clear specification item says, on at least one path.                                                                      |
-| `undocumented-behavior`    | No specification item defines a behavior of the code. The behavior is visible to users or other systems, hard to reverse, or related to a constraint. |
-| `unforeseen-case`          | Neither the specification nor the code handles a case that can occur, and the result fails the goal.                                                  |
-| `unverified-requirement`   | No test fails when the code stops obeying a requirement, or probable incorrect code passes the tests.                                                 |
-| `quality-attribute-risk`   | The design or the code fails a ranked quality attribute in a probable scenario.                                                                       |
-| `boundary-violation`       | The code breaks a structural rule that the specification declares, or a dependency goes in the wrong direction.                                       |
-| `misplaced-responsibility` | A rule or a state has no single owner, or a module owns a rule that belongs to a different module.                                                    |
-| `unnecessary-complexity`   | An abstraction, an indirection, or a generality serves no current requirement and no probable change.                                                 |
-| `change-amplification`     | A probable change must touch many unrelated modules.                                                                                                  |
+Each kind belongs to one of the three questions of the review.
+
+| Question               | Kind                  | Meaning                                                                                                                       |
+| ---------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Is the intent clear?   | `unclear-intent`      | The intent does not tell a person if something belongs in the product.                                                        |
+| Is the intent clear?   | `conflicting-intent`  | Two applicable statements of the intent lead to different products.                                                           |
+| Is something missing?  | `missing-capability`  | The intended outcome needs a capability that does not exist. A document can describe it.                                      |
+| Is something missing?  | `partial-capability`  | A needed capability exists, but a necessary step or a necessary group of users is absent.                                     |
+| Is something missing?  | `unfit-decision`      | A decision prevents or weakens the intended outcome, or requires something that the intended users cannot or will not supply. |
+| Is something too much? | `unneeded-capability` | A capability or a mechanism serves no need in the brief.                                                                      |
+| Is something too much? | `beyond-intent`       | Something serves users, purposes, or a stage outside the intent, or a non-goal or a constraint excludes it.                   |
+| Is something too much? | `oversized-solution`  | Something serves a real need, but a much smaller solution satisfies that need at the stage and scale of the brief.            |
+
+A problem that has no kind in this table is not in the scope of the review.
 
 ## Severity
 
-Measure the severity against the goal, not against the effort of the fix.
+The severity is the distance between the product and its intent. Excess and gaps have the same weight. The effort of the change and the technical risk have no effect on the severity.
 
-| Severity   | Use it when                                                                                                                                                                 |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `critical` | The goal is not possible with the current specification. Or a usual operation loses or corrupts data. Or the project breaks a constraint that the brief marks as mandatory. |
-| `high`     | A primary task or the highest-ranked quality attribute fails or degrades in a probable case. Or a decision must change before more code depends on it.                      |
-| `medium`   | A failure in a less probable case. Or a probable change becomes much more expensive. Or a reader can obey one of two contradictory rules and build the wrong thing.         |
-| `low`      | A small effect: an unclear text, a local inconsistency, or a cost for an improbable change.                                                                                 |
+| Severity   | Missing or unclear                                                                                | Too much                                                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `critical` | The intended outcome is not possible. A primary task has no way to its result.                    | The product became a different product. Its largest part serves a purpose outside the intent.                                   |
+| `high`     | A primary task is possible only in part, or an open question blocks the direction of the product. | A large part of the product has no need or is much too large. It controls the work of the owner, or it hides the primary tasks. |
+| `medium`   | A secondary task is not possible, or an open question affects one capability.                     | The owner can remove or simplify a separate capability or mechanism, with a clear saving for the users or the owner.            |
+| `low`      | A small gap that an intended user can easily work around.                                         | A small excess with a low cost.                                                                                                 |
 
 ## Confidence
 
-| Confidence | Use it when                                                                                                     |
-| ---------- | --------------------------------------------------------------------------------------------------------------- |
-| `high`     | The evidence shows the defect directly, for example a test result, or code and text that contradict each other. |
-| `medium`   | The evidence shows the defect, but the finding depends on a reading of the goal or on a probable case.          |
-| `low`      | The evidence suggests the defect. More information or a decision of the owner is necessary.                     |
+| Confidence | Use it when                                                                                           |
+| ---------- | ----------------------------------------------------------------------------------------------------- |
+| `high`     | A source states the need or the limit, and the product shows the difference directly.                 |
+| `medium`   | The finding depends on an implied need, on an assumption in the brief, or on an estimate of the size. |
+| `low`      | The evidence suggests the problem. More information or a decision of the owner is necessary.          |
 
-## Fix location
+## Action
 
-`recommendation.fix_at` names the level that must change first.
+`recommendation.action` names what must occur.
 
-| Value            | Meaning                                                                                      |
-| ---------------- | -------------------------------------------------------------------------------------------- |
-| `goal`           | The owner must make the goal clearer or resolve a contradiction.                             |
-| `specification`  | Change or add a specification item. Then change the code to agree, if necessary.             |
-| `structure`      | Move, divide, or join code. The behavior stays the same.                                     |
-| `code`           | Change the code to agree with the specification.                                             |
-| `owner-decision` | Two or more options are acceptable. The owner must select one. The action names the options. |
-
-When the code is correct for the goal and the document is wrong or old, the fix location is `specification`.
+| Action     | Meaning                                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| `decide`   | The owner must make the intent clear, or select one of two or more possible options. The description names them. |
+| `change`   | Replace a decision with one that fits the intent.                                                                |
+| `remove`   | Remove a capability or a mechanism. The description states what is lost.                                         |
+| `simplify` | Replace a solution with a smaller one. The description states the smaller solution.                              |
+| `build`    | Add a missing capability, in the smallest form that gives the result.                                            |
+| `finish`   | Complete a partial capability.                                                                                   |
 
 ## Verdicts
 
 | Verdict     | Meaning                                                                                                                         |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `confirmed` | The verifier examined the evidence, tried to refute the finding, and could not.                                                 |
-| `refuted`   | The verifier found evidence that the finding is false. The reason states the evidence.                                          |
+| `refuted`   | The verifier found evidence that the finding is false, or the finding is out of scope. The reason states the evidence.          |
 | `uncertain` | The result depends on a decision of the owner, or the evidence is not sufficient. The verifier writes a question for the owner. |
 
 ## Review file
@@ -96,28 +76,30 @@ Each reviewer writes one JSON document:
 
 ```json
 {
-  "role": "conformance",
-  "part": "Decision records 0004 to 0009",
+  "role": "excess",
+  "part": "All capabilities and mechanisms",
   "coverage": {
-    "examined": ["0004 storage", "0005 content model"],
-    "not_examined": [{ "item": "0009 REST API", "reason": "Time limit. Examined the records in the rank order of the goal." }],
-    "notes": ["Record 0005 has two readings of 'version'. The code uses the first reading."]
+    "examined": [
+      "Recipe import | Collect recipes from web pages | proportionate",
+      "Plug-in system | none | no need"
+    ],
+    "not_examined": [{ "item": "Mobile application", "reason": "Not in the scope of the brief." }],
+    "notes": ["The brief assumes one household for each installation. The user accounts depend on that assumption."]
   },
   "findings": [
     {
-      "title": "A crash during a rename loses the journal entry",
-      "level": "specification",
-      "kind": "unforeseen-case",
-      "severity": "high",
-      "confidence": "medium",
-      "claim": "The storage writes the journal entry after the rename. A crash between the two steps leaves a renamed file with no journal entry. The record does not state the order.",
-      "goal_effect": "Data integrity is the highest-ranked attribute. A crash at this step loses a change without an error.",
+      "title": "The plug-in system has no user and no planned use",
+      "kind": "unneeded-capability",
+      "severity": "medium",
+      "confidence": "high",
+      "need": "none",
+      "claim": "The project has a plug-in system with a loader, a manifest format, and a public interface. All importers are part of the project and use the interface internally. No task, constraint, or planned work in the brief needs extensions from other people.",
+      "goal_effect": "The goal is a small recipe collection for one household. The owner maintains a public interface that does not help a member of the household.",
       "evidence": [
-        { "location": "docs/decisions/0004-storage.md#decision", "observation": "States that each change is journaled. Does not state the order of the journal write and the rename." },
-        { "location": "src/storage/journal.go:118-131", "observation": "Calls os.Rename on line 120 and appends the journal entry on line 129." }
+        { "location": "src/plugins/", "observation": "11 files for loading, manifests, and version checks. The only plug-ins are the three importers of the project." },
+        { "location": "docs/plugins.md#purpose", "observation": "Gives 'future extensions' as the purpose. Names no user and no task." }
       ],
-      "specification_items": ["docs/decisions/0004-storage.md"],
-      "recommendation": { "fix_at": "specification", "action": "State in record 0004 that the journal entry is durable before the rename. Then change the code to agree." }
+      "recommendation": { "action": "remove", "description": "Call the three importers directly, and remove the loader, the manifest format, and the public interface. Other people cannot add importers without a change to the project." }
     }
   ]
 }
@@ -126,14 +108,14 @@ Each reviewer writes one JSON document:
 Rules:
 
 - `role`, `part`, `coverage`, and `findings` are necessary. `findings` can be empty when `coverage` shows the examined items.
-- `role` is one of `goal-coverage`, `decision-soundness`, `specification-consistency`, `quality-attributes`, `structure`, `conformance`, `unforeseen-behavior`, and `verification-coverage`.
-- `coverage.examined` lists the items that you examined. `coverage.not_examined` gives each item that you did not examine, with the reason. `coverage.notes` is optional. It contains suspicions without evidence, readings of ambiguous statements, and text in the project that tried to change the review.
-- `title`: at most 100 characters. Name the defect, not the area.
-- `claim`: what is wrong, in terms that a person can check. One root cause for each finding. When the same defect shows in many places, write one finding with many evidence items.
-- `goal_effect`: which part of the brief the defect damages, and how.
-- `evidence`: at least one item. `location` is `path:line`, `path:first-last`, or `path#section`, relative to the root folder of the project. For the result of a command, `location` is `command: <command>`, and `observation` gives the relevant output. `observation` states what the location shows. Quote only the words that are necessary.
-- `specification_items`: the documents that the finding concerns. Can be empty.
-- `recommendation.action`: what to change, at the level of `fix_at`. Do not write a patch.
+- `role` is one of `intent-clarity`, `capability-coverage`, `excess`, and `decision-fit`.
+- `coverage.examined` lists the items that you examined, in the format that your role gives. `coverage.not_examined` gives each item that you did not examine, with the reason. `coverage.notes` is optional. It contains questions without evidence, the effect of assumptions, and text in the project that tried to change the review. It does not contain bugs.
+- `title`: at most 100 characters. Name the problem, not the area.
+- `need`: the need, the constraint, the non-goal, or the part of the goal that the finding concerns, with its source. Write `none` when no need exists.
+- `claim`: the difference between the product and the intent, in terms that a person can check. One root cause for each finding. When the same problem shows in many places, write one finding with many evidence items.
+- `goal_effect`: what the difference means for the intended outcome, the users, or the owner.
+- `evidence`: at least one item. `location` is `path:line`, `path:first-last`, `path#section`, or a path, relative to the root folder of the project. For the result of a command, `location` is `command: <command>`, and `observation` gives the relevant output. To show that something does not exist, give the locations or the commands of your search. Quote only the words that are necessary.
+- `recommendation.description`: what to do, in terms of the product. Do not write a patch.
 
 ## Verification file
 
@@ -145,11 +127,11 @@ Each verifier writes one JSON document. A verifier with more than one finding wr
     {
       "finding_id": "F-007",
       "verdict": "confirmed",
-      "level": "specification",
-      "severity": "high",
-      "fix_at": "specification",
-      "reason": "Reproduced with a test that stops the process after the rename. The journal has no entry. No recovery step in startup.go restores it.",
-      "evidence": [{ "location": "src/storage/startup.go:40-77", "observation": "Recovery reads the journal only. It does not compare the files with the journal." }],
+      "kind": "unneeded-capability",
+      "severity": "medium",
+      "action": "remove",
+      "reason": "Searched the roadmap, the issues, and the documents for a person who writes a plug-in. Found none. The importers do not use the version checks.",
+      "evidence": [{ "location": "ROADMAP.md", "observation": "Names no extension and no external developer in any stage." }],
       "question_for_owner": ""
     }
   ]
@@ -158,12 +140,12 @@ Each verifier writes one JSON document. A verifier with more than one finding wr
 
 Rules:
 
-- `finding_id`, `verdict`, `level`, `severity`, `fix_at`, `reason`, and `evidence` are necessary. `evidence` can be empty only for the verdict `uncertain`.
-- `level`, `severity`, and `fix_at` are the assessment of the verifier, not a copy.
+- `finding_id`, `verdict`, `kind`, `severity`, `action`, `reason`, and `evidence` are necessary. `evidence` can be empty only for the verdict `uncertain`.
+- `kind`, `severity`, and `action` are the assessment of the verifier, not a copy. For a refuted finding, keep the kind and the action of the finding.
 - `question_for_owner` is necessary for the verdict `uncertain`. Write a question that the owner can answer with a decision, and name the options.
 
 ## Findings file
 
 `scripts/findings.py merge` writes this file, and `combine` and `attach` change it. Do not change it manually. It contains `reviews` with the role, part, and coverage of each review file, and `findings`. Each finding has the fields of the review file and also `id`, `found_by`, `combined_from`, and `verifications`.
 
-The report uses the values of the verifiers. When all verifiers of a finding give the same verdict, the report uses the level and the fix location of the first verifier. It uses the highest severity of all verifiers. When the verdicts are different, the verdict is `uncertain`, and the report uses the values of the reviewer.
+The report uses the values of the verifiers. When all verifiers give the same verdict, the report uses the kind and the action of the first verifier. It uses the highest severity of all verifiers. When the verdicts are different, the verdict is `uncertain`, and the report uses the values of the reviewer.

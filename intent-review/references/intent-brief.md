@@ -1,15 +1,26 @@
 # Intent brief
 
-The brief is the only content that all subagents share. It tells them what the project must do, so that each subagent can measure defects against the same goal. It must not tell them where you suspect defects.
+The brief states what the product should be. All subagents measure the project against it. It must not tell them where you suspect gaps or excess.
 
 ## How to write it
 
 1. Write facts from the sources. After each statement, give the source in brackets, for example `[README.md#goals]` or `[user, 2026-12-19]`.
-2. Keep the words of the sources for goals, constraints, and limits. Do not make a rule stronger or weaker than the source.
-3. Mark each statement that has no source as `[assumption]`. The report repeats each assumption.
-4. When two sources contradict each other, write both and the precedence rule that resolves them. If no rule resolves them, ask the user. If the user is not available, write both, mark the item `[unresolved]`, and continue. The goal coverage reviewer examines it.
-5. Do not write suspected defects, opinions about the quality of the project, or areas to examine closely.
-6. Keep the brief short. Two pages are sufficient for most projects. The subagents read the sources for details.
+2. Use the statements of people and documents as sources. Do not derive a goal, a user, or a need from the code. If you do, each feature that exists justifies itself.
+3. Keep the words of the sources for goals, constraints, and limits. Do not make a statement stronger or weaker than the source.
+4. Mark each statement that has no source as `[assumption]`. The report repeats each assumption.
+5. When two sources contradict each other, write the two statements and the precedence rule that resolves them. If no rule resolves them, ask the user. If the user is not available, write the two statements, mark the item `[unresolved]`, and continue.
+6. Do not write suspected problems or opinions about the project.
+7. Keep the brief short. One or two pages are sufficient for most projects.
+
+## Questions for the user
+
+Many projects do not write down their intent. If the sources do not answer these questions, ask the user. Ask only the questions that are open:
+
+1. Which problem does the project solve, and for whom?
+2. What can these people do when the project is successful?
+3. What must the project not become?
+4. How large is it: how many users, how much data, who operates it, and who maintains it?
+5. In which stage is it now, and what must be possible at the end of this stage?
 
 ## Template
 
@@ -25,46 +36,44 @@ The brief is the only content that all subagents share. It tells them what the p
 
 ## Goal
 
-<One paragraph: what the project must do, and for whom.> [source]
+- Problem: <the problem that the project solves, and for whom> [source]
+- Intended outcome: <what is different for the users when the project is successful> [source]
 
-## Users and primary tasks
+## Users and tasks
 
-| User                     | Primary tasks                                   | Source   |
-| ------------------------ | ----------------------------------------------- | -------- |
-| <type of user or system> | <the tasks that the project must make possible> | [source] |
+| User                     | Tasks, the primary tasks first                  | Result that the user needs | Source   |
+| ------------------------ | ----------------------------------------------- | -------------------------- | -------- |
+| <type of user or system> | <the tasks that the project must make possible> | <the end of the task>      | [source] |
 
-## Quality attributes, ranked
+## Stage and scale
 
-Rank 1 wins when two attributes conflict.
-
-| Rank | Attribute                     | Scenario and measure                                         | Source   |
-| ---- | ----------------------------- | ------------------------------------------------------------ | -------- |
-| 1    | <for example, data integrity> | <for example, a crash at any step loses no confirmed change> | [source] |
+- Stage: <for example prototype, first release, or established product, and what must be possible at the end of this stage> [source]
+- Scale: <number of users, quantity of data, and expected growth> [source]
+- Operation and maintenance: <who operates and maintains it, for example one person in their free time> [source]
 
 ## Constraints
 
-Rules that the project must obey, with no exception. Examples are licenses, permitted dependencies, platforms, standards, regulations, and limits of resources.
+Rules that the product must obey. Include a quality only when it decides what the product is, for example "works without a network connection".
 
 - <constraint> [source]
 
 ## Non-goals
 
-- <what the project does not try to do> [source]
+- <what the project does not try to be or do> [source]
 
-## Specification inventory
+## Planned work
 
-| Document | Type                                                                         | Status                         | Covers  |
-| -------- | ---------------------------------------------------------------------------- | ------------------------------ | ------- |
-| <path>   | <decision record, design document, requirement, issue, API contract, schema> | <accepted, proposed, replaced> | <topic> |
+Capabilities that a source puts into a later stage.
 
-## Precedence
+- <capability>, <stage> [source]
 
-<Which source wins when two sources disagree. For example: an accepted decision record wins over the README. A newer accepted record wins over an older one. The acceptance criteria of an issue win over its design notes.>
+## Sources and precedence
 
-## Glossary
+| Document | Type                                                      | Status                         |
+| -------- | --------------------------------------------------------- | ------------------------------ |
+| <path>   | <vision, roadmap, requirement, decision record, or issue> | <accepted, proposed, replaced> |
 
-| Term | Meaning in this project | Source |
-| ---- | ----------------------- | ------ |
+<Which source wins when two sources disagree. For example: the statements of the user win over the README, and the goal wins over a single requirement.>
 
 ## Assumptions and unresolved items
 
@@ -72,18 +81,7 @@ Rules that the project must obey, with no exception. Examples are licenses, perm
 
 ## Scope of this review
 
-- Levels: <goal, specification, structure, code>
-- Areas: <all, or the components and documents in scope>
+- Questions: <is the intent clear, is something missing, is something too much>
+- Areas: <all, or the areas in scope>
 - Not in scope: <exclusions and the reason>
 ```
-
-## Quality attributes
-
-A quality attribute is useful to a reviewer only with a scenario and a measure. Write each one as: a stimulus, the conditions, the expected response, and a measure. Examples:
-
-- **Data integrity:** the process stops at any step of a write. After a restart, each confirmed change is present and no partial change is visible.
-- **Performance:** 50 clients read published items at the same time on the minimum hardware. 95 percent of the responses arrive in less than 100 milliseconds.
-- **Operability:** an operator installs a new version. The upgrade needs no manual step and keeps all data.
-- **Security:** a client with read permission sends a request that changes data. The project rejects the request on each entry point.
-
-If the sources rank no attributes, ask the user to rank the three most important. If the user is not available, write the attributes that the sources emphasize, mark the rank as `[assumption]`, and continue.

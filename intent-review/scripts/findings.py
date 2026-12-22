@@ -14,60 +14,45 @@ import re
 import sys
 from pathlib import Path
 
-LEVELS = ["goal", "specification", "structure", "code"]
+QUESTIONS = {
+    "intent": "Is the intent clear?",
+    "missing": "Is something missing?",
+    "excess": "Is something too much?",
+}
+KINDS = {
+    "unclear-intent": "intent",
+    "conflicting-intent": "intent",
+    "missing-capability": "missing",
+    "partial-capability": "missing",
+    "unfit-decision": "missing",
+    "unneeded-capability": "excess",
+    "beyond-intent": "excess",
+    "oversized-solution": "excess",
+}
 SEVERITIES = ["critical", "high", "medium", "low"]
 CONFIDENCES = ["high", "medium", "low"]
-FIX_LOCATIONS = ["goal", "specification", "structure", "code", "owner-decision"]
+ACTIONS = ["decide", "change", "remove", "simplify", "build", "finish"]
 VERDICTS = ["confirmed", "refuted", "uncertain"]
-KINDS = [
-    "goal-contradiction",
-    "goal-gap",
-    "missing-decision",
-    "weak-decision",
-    "specification-conflict",
-    "ambiguity",
-    "untestable-requirement",
-    "scope-creep",
-    "nonconformance",
-    "undocumented-behavior",
-    "unforeseen-case",
-    "unverified-requirement",
-    "quality-attribute-risk",
-    "boundary-violation",
-    "misplaced-responsibility",
-    "unnecessary-complexity",
-    "change-amplification",
-]
-ROLES = [
-    "goal-coverage",
-    "decision-soundness",
-    "specification-consistency",
-    "quality-attributes",
-    "structure",
-    "conformance",
-    "unforeseen-behavior",
-    "verification-coverage",
-]
+ROLES = ["intent-clarity", "capability-coverage", "excess", "decision-fit"]
 
 FINDING_FIELDS = {
     "title",
-    "level",
     "kind",
     "severity",
     "confidence",
+    "need",
     "claim",
     "goal_effect",
     "evidence",
-    "specification_items",
     "recommendation",
 }
 MERGED_FIELDS = FINDING_FIELDS | {"id", "found_by", "combined_from", "verifications"}
 VERIFICATION_FIELDS = {
     "finding_id",
     "verdict",
-    "level",
+    "kind",
     "severity",
-    "fix_at",
+    "action",
     "reason",
     "evidence",
     "question_for_owner",
@@ -107,7 +92,7 @@ def check_text(errors, where, document, key):
 
 def check_choice(errors, where, document, key, choices):
     value = document.get(key)
-    if value not in choices:
+    if value not in list(choices):
         errors.append(
             f"{where}: '{key}' is {value!r}, permitted values are {', '.join(choices)}"
         )
@@ -141,26 +126,23 @@ def check_finding(errors, where, finding, merged=False):
     check_text(errors, where, finding, "title")
     if is_text(finding.get("title")) and len(finding["title"]) > TITLE_MAXIMUM:
         errors.append(f"{where}: 'title' has more than {TITLE_MAXIMUM} characters")
-    check_choice(errors, where, finding, "level", LEVELS)
     check_choice(errors, where, finding, "kind", KINDS)
     check_choice(errors, where, finding, "severity", SEVERITIES)
     check_choice(errors, where, finding, "confidence", CONFIDENCES)
+    check_text(errors, where, finding, "need")
     check_text(errors, where, finding, "claim")
     check_text(errors, where, finding, "goal_effect")
     check_evidence(errors, where, finding.get("evidence"), may_be_empty=False)
-    items = finding.get("specification_items", [])
-    if not isinstance(items, list) or not all(is_text(item) for item in items):
-        errors.append(f"{where}: 'specification_items' must be a list of texts")
     recommendation = finding.get("recommendation")
     if not isinstance(recommendation, dict):
         errors.append(
-            f"{where}: 'recommendation' must be an object with 'fix_at' and 'action'"
+            f"{where}: 'recommendation' must be an object with 'action' and 'description'"
         )
     else:
         check_choice(
-            errors, f"{where}: recommendation", recommendation, "fix_at", FIX_LOCATIONS
+            errors, f"{where}: recommendation", recommendation, "action", ACTIONS
         )
-        check_text(errors, f"{where}: recommendation", recommendation, "action")
+        check_text(errors, f"{where}: recommendation", recommendation, "description")
 
 
 def check_coverage(errors, where, coverage):
@@ -220,9 +202,9 @@ def check_verification(where, entry):
         errors.append(f"{where}: unknown fields {', '.join(sorted(unknown))}")
     check_text(errors, where, entry, "finding_id")
     check_choice(errors, where, entry, "verdict", VERDICTS)
-    check_choice(errors, where, entry, "level", LEVELS)
+    check_choice(errors, where, entry, "kind", KINDS)
     check_choice(errors, where, entry, "severity", SEVERITIES)
-    check_choice(errors, where, entry, "fix_at", FIX_LOCATIONS)
+    check_choice(errors, where, entry, "action", ACTIONS)
     check_text(errors, where, entry, "reason")
     check_evidence(
         errors,
@@ -277,7 +259,7 @@ def json_files(folder):
 def sort_key(finding):
     result = effective(finding)
     return (
-        LEVELS.index(result["level"]),
+        list(QUESTIONS).index(KINDS[result["kind"]]),
         SEVERITIES.index(result["severity"]),
         finding["title"],
     )
@@ -336,13 +318,13 @@ def duplicate_groups(findings):
 
 
 def effective(finding):
-    """Return the verdict, level, severity, and fix location that the report uses."""
+    """Return the verdict, kind, severity, and action that the report uses."""
     verifications = finding.get("verifications") or []
     result = {
         "verdict": "not verified",
-        "level": finding["level"],
+        "kind": finding["kind"],
         "severity": finding["severity"],
-        "fix_at": finding["recommendation"]["fix_at"],
+        "action": finding["recommendation"]["action"],
         "disagreement": False,
     }
     if not verifications:
@@ -354,8 +336,8 @@ def effective(finding):
         return result
     first = verifications[0]
     result["verdict"] = first["verdict"]
-    result["level"] = first["level"]
-    result["fix_at"] = first["fix_at"]
+    result["kind"] = first["kind"]
+    result["action"] = first["action"]
     result["severity"] = min(
         (entry["severity"] for entry in verifications), key=SEVERITIES.index
     )
@@ -399,7 +381,6 @@ def command_merge(arguments):
     for path, document in reviews:
         for finding in document["findings"]:
             merged = dict(finding)
-            merged.setdefault("specification_items", [])
             merged["found_by"] = [
                 {"role": document["role"], "part": document["part"], "file": path.name}
             ]
@@ -456,9 +437,6 @@ def command_combine(arguments):
         for item in other["evidence"]:
             if item not in keep["evidence"]:
                 keep["evidence"].append(item)
-        for item in other.get("specification_items", []):
-            if item not in keep["specification_items"]:
-                keep["specification_items"].append(item)
         for source in other["found_by"]:
             if source not in keep["found_by"]:
                 keep["found_by"].append(source)
@@ -466,7 +444,7 @@ def command_combine(arguments):
             {
                 "id": other["id"],
                 "title": other["title"],
-                "level": other["level"],
+                "kind": other["kind"],
                 "severity": other["severity"],
                 "claim": other["claim"],
             }
@@ -486,12 +464,11 @@ def command_verifier_input(arguments):
     shown = [
         "id",
         "title",
-        "level",
         "kind",
+        "need",
         "claim",
         "goal_effect",
         "evidence",
-        "specification_items",
         "recommendation",
     ]
     entries = []
@@ -570,7 +547,7 @@ def render_finding(lines, finding):
         f"{source['role']} ({source['part']})" for source in finding["found_by"]
     )
     lines.append(
-        f"- Kind: {finding['kind']} · Confidence: {finding['confidence']} · Found by: {sources}"
+        f"- Kind: {result['kind']} · Action: {result['action']} · Confidence: {finding['confidence']} · Found by: {sources}"
     )
     verification = f"- Verification: {result['verdict']}"
     changes = []
@@ -579,13 +556,11 @@ def render_finding(lines, finding):
             changes.append(
                 f"severity changed from {finding['severity']} to {result['severity']}"
             )
-        if result["level"] != finding["level"]:
+        if result["kind"] != finding["kind"]:
+            changes.append(f"kind changed from {finding['kind']} to {result['kind']}")
+        if result["action"] != finding["recommendation"]["action"]:
             changes.append(
-                f"level changed from {finding['level']} to {result['level']}"
-            )
-        if result["fix_at"] != finding["recommendation"]["fix_at"]:
-            changes.append(
-                f"fix location changed from {finding['recommendation']['fix_at']} to {result['fix_at']}"
+                f"action changed from {finding['recommendation']['action']} to {result['action']}"
             )
     if changes:
         verification += " (" + "; ".join(changes) + ")"
@@ -596,6 +571,8 @@ def render_finding(lines, finding):
             + ", ".join(entry["id"] for entry in finding["combined_from"])
         )
     lines.append("")
+    lines.append(f"**Need.** {markdown_text(finding['need'])}")
+    lines.append("")
     lines.append(f"**Claim.** {markdown_text(finding['claim'])}")
     lines.append("")
     lines.append(f"**Effect on the goal.** {markdown_text(finding['goal_effect'])}")
@@ -605,7 +582,7 @@ def render_finding(lines, finding):
     render_evidence(lines, finding["evidence"])
     lines.append("")
     lines.append(
-        f"**Fix at {result['fix_at']}.** {markdown_text(finding['recommendation']['action'])}"
+        f"**{result['action'].capitalize()}.** {markdown_text(finding['recommendation']['description'])}"
     )
     lines.append("")
     for entry in finding.get("verifications", []):
@@ -624,16 +601,16 @@ def render(document):
     lines = ["## Findings", ""]
     columns = ["confirmed", "not verified", "uncertain", "refuted"]
     lines.append(
-        "| Level | " + " | ".join(column.capitalize() for column in columns) + " |"
+        "| Question | " + " | ".join(column.capitalize() for column in columns) + " |"
     )
     lines.append("| --- | " + " | ".join("---" for _ in columns) + " |")
-    for level in LEVELS:
+    for question, heading in QUESTIONS.items():
         counts = []
         for column in columns:
             selected = [
                 finding
                 for finding in findings
-                if states[finding["id"]]["level"] == level
+                if KINDS[states[finding["id"]]["kind"]] == question
                 and states[finding["id"]]["verdict"] == column
             ]
             by_severity = [
@@ -648,18 +625,18 @@ def render(document):
                 f"{len(selected)}"
                 + (f" ({', '.join(by_severity)})" if by_severity else "")
             )
-        lines.append(f"| {level.capitalize()} | " + " | ".join(counts) + " |")
+        lines.append(f"| {heading} | " + " | ".join(counts) + " |")
     lines.append("")
-    for level in LEVELS:
+    for question, heading in QUESTIONS.items():
         selected = [
             finding
             for finding in findings
-            if states[finding["id"]]["level"] == level
+            if KINDS[states[finding["id"]]["kind"]] == question
             and states[finding["id"]]["verdict"] in ("confirmed", "not verified")
         ]
         if not selected:
             continue
-        lines.append(f"### {level.capitalize()}")
+        lines.append(f"### {heading}")
         lines.append("")
         for finding in selected:
             render_finding(lines, finding)
@@ -672,7 +649,7 @@ def render(document):
         finding
         for finding in findings
         if states[finding["id"]]["verdict"] == "confirmed"
-        and states[finding["id"]]["fix_at"] == "owner-decision"
+        and states[finding["id"]]["action"] == "decide"
     ]
     if owner or decisions:
         lines.append("## Questions for the owner")
@@ -680,7 +657,7 @@ def render(document):
         for finding in decisions:
             lines.append(
                 f"- **{finding['id']}** {markdown_text(finding['title'])}: "
-                f"{markdown_text(finding['recommendation']['action'])}"
+                f"{markdown_text(finding['recommendation']['description'])}"
             )
         for finding in owner:
             questions = [
