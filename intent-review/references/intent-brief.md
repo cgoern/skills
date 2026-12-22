@@ -69,9 +69,9 @@ Capabilities that a source puts into a later stage.
 
 ## Sources and precedence
 
-| Document | Type                                                      | Status                         |
-| -------- | --------------------------------------------------------- | ------------------------------ |
-| <path>   | <vision, roadmap, requirement, decision record, or issue> | <accepted, proposed, replaced> |
+| Document | Type                                               | Status                         |
+| -------- | -------------------------------------------------- | ------------------------------ |
+| <path>   | <vision, roadmap, requirement, or decision record> | <accepted, proposed, replaced> |
 
 <Which source wins when two sources disagree. For example: the statements of the user win over the README, and the goal wins over a single requirement.>
 

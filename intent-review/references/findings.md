@@ -130,7 +130,7 @@ Each verifier writes one JSON document. A verifier with more than one finding wr
       "kind": "unneeded-capability",
       "severity": "medium",
       "action": "remove",
-      "reason": "Searched the roadmap, the issues, and the documents for a person who writes a plug-in. Found none. The importers do not use the version checks.",
+      "reason": "Searched the roadmap and the documents for a person who writes a plug-in. Found none. The importers do not use the version checks.",
       "evidence": [{ "location": "ROADMAP.md", "observation": "Names no extension and no external developer in any stage." }],
       "question_for_owner": ""
     }
